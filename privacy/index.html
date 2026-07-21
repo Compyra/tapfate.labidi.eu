@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="TapFate privacy policy — we do not collect, store, or share personal data. The app works fully offline; your picks, taps and settings never leave your device.">
+<meta name="author" content="labidi.eu">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="canonical" href="https://tapfate.labidi.eu/privacy/">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../favicon.svg">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TapFate">
+<meta property="og:title" content="TapFate — Privacy Policy">
+<meta property="og:description" content="We do not collect, store, or share personal data. TapFate works fully offline and is privacy-first by design.">
+<meta property="og:url" content="https://tapfate.labidi.eu/privacy/">
+<meta property="og:image" content="https://tapfate.labidi.eu/favicon.svg">
+<meta property="og:image:alt" content="TapFate logo">
+<meta property="og:locale" content="en">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="TapFate — Privacy Policy">
+<meta name="twitter:description" content="We do not collect, store, or share personal data. TapFate works fully offline and is privacy-first by design.">
+<meta name="twitter:image" content="https://tapfate.labidi.eu/favicon.svg">
+<meta name="twitter:image:alt" content="TapFate logo">
+
+<title>TapFate — Privacy Policy</title>
+<style>
+  /* ==========================================================
+     TapFate — Privacy Policy
+     Single-file, offline-safe. No external CSS/JS/fonts/CDN.
+     Dark-first, responsive, safe-area aware.
+     ========================================================== */
+
+  :root {
+    --bg: #0a0a0a;
+    --bg-2: #131320;
+    --surface: #17172a;
+    --surface-2: #1f1f38;
+    --border: #2c2c4a;
+    --ink: #ececf4;
+    --ink-dim: #a9adc9;
+    --ink-faint: #7d81a3;
+    --gold: #FFD700;
+    --gold-soft: #ffe266;
+    --accent: #8aa0ff;
+    --green: #4CAF50;
+    --purple: #667eea;
+    --danger: #ff5a6e;
+    --warn: #f5b942;
+    --ok: #4CAF50;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --maxw: 860px;
+    --shadow: 0 6px 24px rgba(0,0,0,.4);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  }
+
+  /* Light mode for users/devices that prefer it. */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f5fb;
+      --bg-2: #eaecf6;
+      --surface: #ffffff;
+      --surface-2: #f0f2fb;
+      --border: #d6d9ec;
+      --ink: #191c2c;
+      --ink-dim: #4a5170;
+      --ink-faint: #6b7290;
+      --gold: #9a7b16;
+      --gold-soft: #7d6410;
+      --accent: #4059c7;
+      --green: #2f8f36;
+      --purple: #4a5fd0;
+      --danger: #c62839;
+      --warn: #a5720a;
+      --ok: #2f8f36;
+      --shadow: 0 6px 24px rgba(20,25,60,.10);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(102,126,234,.10), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.65;
+    padding:
+      env(safe-area-inset-top)
+      env(safe-area-inset-right)
+      env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+  }
+
+  .wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: clamp(16px, 4vw, 40px) clamp(16px, 5vw, 32px) 64px;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* ---------- Hero ---------- */
+  header.hero {
+    text-align: center;
+    padding: clamp(20px, 6vw, 44px) 0 clamp(12px, 3vw, 20px);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    letter-spacing: .04em;
+    font-weight: 800;
+    font-size: clamp(28px, 7vw, 46px);
+    color: var(--ink);
+    margin: 0;
+  }
+  .brand .glyph {
+    display: inline-grid;
+    place-items: center;
+    width: clamp(42px, 10vw, 60px);
+    height: clamp(42px, 10vw, 60px);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .brand .glyph img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .tagline {
+    color: var(--ink-dim);
+    font-size: clamp(14px, 3.5vw, 18px);
+    margin: 10px auto 0;
+    max-width: 52ch;
+  }
+  .byline {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink-faint);
+    letter-spacing: .04em;
+  }
+
+  /* ---------- Intro ---------- */
+  .intro {
+    background: linear-gradient(180deg, var(--surface), var(--bg-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: clamp(16px, 4vw, 24px);
+    box-shadow: var(--shadow);
+    margin-top: 8px;
+  }
+  .intro p { margin: 0; }
+  .intro p + p { margin-top: 12px; }
+
+  /* ---------- Sections ---------- */
+  main { margin-top: 8px; }
+  section { margin-top: clamp(28px, 6vw, 44px); }
+  h2 {
+    font-size: clamp(20px, 4.6vw, 27px);
+    margin: 0 0 6px;
+    line-height: 1.25;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .num {
+    font-family: var(--mono);
+    font-size: .62em;
+    color: var(--gold);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px 8px;
+    flex: none;
+  }
+  h3 { font-size: clamp(16px, 4vw, 20px); margin: 18px 0 6px; }
+  .section-lead { color: var(--ink-dim); margin: 2px 0 10px; }
+
+  p { margin: 12px 0; }
+
+  ul, ol { padding-left: 1.25em; }
+  li { margin: 6px 0; }
+
+  strong { color: var(--gold-soft); }
+
+  code {
+    font-family: var(--mono);
+    font-size: .88em;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 6px;
+  }
+
+  /* ---------- Callout boxes ---------- */
+  .callout {
+    border-radius: var(--radius);
+    padding: clamp(16px, 4vw, 22px);
+    border: 1px solid var(--border);
+    margin: 14px 0;
+    background: var(--surface);
+  }
+  .callout h2, .callout h3 { margin-top: 0; }
+  .callout .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .callout.privacy {
+    border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--ok) 10%, var(--surface)), var(--surface));
+  }
+  .callout.privacy .tag { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); }
+  .callout.honesty {
+    border-color: color-mix(in srgb, var(--warn) 55%, var(--border));
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--warn) 12%, var(--surface)), var(--surface));
+  }
+  .callout.honesty .tag { background: color-mix(in srgb, var(--warn) 25%, transparent); color: var(--warn); }
+
+  /* ---------- "At a glance" grid ---------- */
+  .glance { display: grid; gap: 10px; margin-top: 12px; }
+  .glance .row {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 4px 14px;
+    align-items: start;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .glance .mark { font-size: 18px; line-height: 1.4; }
+  .glance .mark.no { color: var(--ok); }
+  .glance .mark.opt { color: var(--warn); }
+  .glance .txt { color: var(--ink-dim); }
+  .glance .txt strong { color: var(--ink); }
+
+  /* ---------- Field list ---------- */
+  .fields { display: grid; gap: 10px; margin-top: 12px; }
+  .field {
+    display: grid;
+    grid-template-columns: minmax(120px, 190px) 1fr;
+    gap: 4px 16px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .field .k { font-family: var(--mono); color: var(--gold); font-size: 14px; }
+  .field .v { color: var(--ink-dim); }
+  @media (max-width: 520px) {
+    .field { grid-template-columns: 1fr; }
+    .field .v { color: var(--ink); }
+  }
+
+  /* ---------- TOC ---------- */
+  nav.toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-top: 20px;
+  }
+  nav.toc strong { display: block; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; }
+  nav.toc ol { columns: 2; column-gap: 24px; margin: 0; padding-left: 1.1em; }
+  @media (max-width: 520px) { nav.toc ol { columns: 1; } }
+  nav.toc li { margin: 4px 0; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    margin-top: clamp(36px, 8vw, 60px);
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 14px;
+  }
+  footer .ft-brand { font-weight: 800; color: var(--gold); letter-spacing: .06em; }
+  footer nav { margin: 6px 0 12px; }
+  footer nav a { margin: 0 8px; }
+
+  .pill {
+    display: inline-block; font-family: var(--mono); font-size: 12px;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--ink-dim);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://tapfate.labidi.eu/" },
+    { "@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://tapfate.labidi.eu/privacy/" }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== HERO ===================== -->
+  <header class="hero">
+    <h1 class="brand"><span class="glyph"><img src="../favicon.svg" alt="TapFate logo" width="60" height="60"></span>TapFate</h1>
+    <p class="tagline">Privacy Policy — built around a simple promise: your data stays on your device.</p>
+    <p class="byline">Privacy Policy · a labidi.eu project</p>
+  </header>
+
+  <!-- ===================== INTRO ===================== -->
+  <div class="intro">
+    <p>TapFate is developed with a commitment to user privacy and transparency. <strong>We do not track you, we do not collect personal data, and we do not use analytics.</strong> The application runs entirely on your device and is fully functional offline.</p>
+    <p>This policy explains — in plain language — what the app does and does not do with your information.</p>
+  </div>
+
+  <!-- ===================== TOC ===================== -->
+  <nav class="toc" aria-label="Table of contents">
+    <strong>On this page</strong>
+    <ol>
+      <li><a href="#glance">At a glance</a></li>
+      <li><a href="#collection">Data we collect</a></li>
+      <li><a href="#network">Network activity</a></li>
+      <li><a href="#offline">Offline functionality</a></li>
+      <li><a href="#permissions">Device permissions</a></li>
+      <li><a href="#third-parties">Third parties &amp; sharing</a></li>
+      <li><a href="#children">Children’s privacy</a></li>
+      <li><a href="#rights">Your rights (GDPR)</a></li>
+      <li><a href="#changes">Changes to this policy</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <!-- ============ AT A GLANCE ============ -->
+    <section id="glance">
+      <h2><span class="num">01</span> At a glance</h2>
+      <p class="section-lead">The short version of everything below.</p>
+      <div class="glance">
+        <div class="row"><span class="mark no" aria-hidden="true">✓</span><span class="txt"><strong>No personal data collected.</strong> The app does not gather, store, or transmit information that identifies you.</span></div>
+        <div class="row"><span class="mark no" aria-hidden="true">✓</span><span class="txt"><strong>No tracking cookies, no analytics, no advertising IDs.</strong></span></div>
+        <div class="row"><span class="mark no" aria-hidden="true">✓</span><span class="txt"><strong>No user profiling and no data sharing</strong> with third parties.</span></div>
+        <div class="row"><span class="mark no" aria-hidden="true">✓</span><span class="txt"><strong>Works fully offline.</strong> All features function with no internet connection.</span></div>
+        <div class="row"><span class="mark no" aria-hidden="true">✓</span><span class="txt"><strong>Your taps, picks, participant names and settings stay on your device.</strong> They are never uploaded to us or anyone else.</span></div>
+      </div>
+    </section>
+
+    <!-- ============ DATA COLLECTION ============ -->
+    <section id="collection">
+      <h2><span class="num">02</span> Data we collect</h2>
+      <div class="callout privacy">
+        <span class="tag">No collection</span>
+        <p style="margin-top:0"><strong>We do not collect, store, or share any user data.</strong></p>
+        <p style="margin-bottom:0">TapFate operates entirely on your device with no backend tracking mechanisms. Your touch input, the participant names or colours you enter, chosen winners, teams, and your preferences all stay local to your phone. They are never uploaded to us or anyone else.</p>
+      </div>
+      <p>Specifically, the app does <strong>not</strong> collect any of the following:</p>
+      <ul>
+        <li>Personal identifiers (name, email, phone number, account IDs)</li>
+        <li>Location data or GPS coordinates</li>
+        <li>Advertising identifiers or device fingerprints</li>
+        <li>Usage analytics, crash telemetry, or behavioural data</li>
+        <li>Contacts, photos, files, camera, or microphone content</li>
+        <li>The names, colours, taps, or results generated during a game</li>
+      </ul>
+      <h3>Settings stored on your device</h3>
+      <p>Any options you configure — such as display modes, wait times, or participant names in manual mode — are saved locally in the app’s own storage on your device. This information never leaves your phone and is fully under your control. Clearing the app’s data or uninstalling it removes these settings entirely.</p>
+    </section>
+
+    <!-- ============ NETWORK ACTIVITY ============ -->
+    <section id="network">
+      <h2><span class="num">03</span> Network activity</h2>
+      <p class="section-lead">The app works without a network — nothing about you is ever sent.</p>
+      <p>TapFate does <strong>not</strong> require a network connection to work, and it does not send any personal data, taps, or game results anywhere. The app holds the <code>INTERNET</code> permission only so that its content can load and, where applicable, display the latest version of the app.</p>
+      <div class="callout honesty">
+        <span class="tag">Full transparency</span>
+        <p style="margin-top:0">If the app makes any web request, your device connects to a server over the internet. As with any web request, that server can momentarily see your device’s <strong>public IP address</strong>. This is a technical necessity of any internet connection, not something we track or profile.</p>
+        <p style="margin-bottom:0">We do not use any IP address to identify you, build a profile, or link requests together. No personal data and no game results are ever sent.</p>
+      </div>
+      <div class="fields">
+        <div class="field"><span class="k">What is sent</span><span class="v">No personal data and no game results. At most, a standard request to load app content.</span></div>
+        <div class="field"><span class="k">What is visible</span><span class="v">Your device’s public IP address, inherent to any internet connection.</span></div>
+        <div class="field"><span class="k">Purpose</span><span class="v">Solely to load or update the app’s content.</span></div>
+        <div class="field"><span class="k">Legal basis (GDPR)</span><span class="v">Our legitimate interest in delivering a working app (Art. 6(1)(f)).</span></div>
+      </div>
+    </section>
+
+    <!-- ============ OFFLINE ============ -->
+    <section id="offline">
+      <h2><span class="num">04</span> Offline functionality</h2>
+      <p>TapFate is designed to work completely offline. Placing fingers on the screen, picking a random first player, forming teams, and every other feature are available without any internet connection. No account, sign-in, or connectivity is required to use the app.</p>
+    </section>
+
+    <!-- ============ PERMISSIONS ============ -->
+    <section id="permissions">
+      <h2><span class="num">05</span> Device permissions</h2>
+      <p class="section-lead">Why the app asks for what it asks for.</p>
+      <p>TapFate requests only the minimal permissions needed to display its content. These are processed on your device and are never used to collect information about you.</p>
+      <div class="fields">
+        <div class="field"><span class="k">Internet</span><span class="v">Used only to load the app’s content and, where applicable, its latest version. No personal data or game results are transmitted.</span></div>
+        <div class="field"><span class="k">Network state</span><span class="v">Used to check whether a connection is available before attempting to load content. No network information is stored or shared.</span></div>
+      </div>
+      <p>The app does not request access to your location, Bluetooth, contacts, photos, files, camera, or microphone.</p>
+    </section>
+
+    <!-- ============ THIRD PARTIES ============ -->
+    <section id="third-parties">
+      <h2><span class="num">06</span> Third parties &amp; sharing</h2>
+      <p>We do not sell, rent, or share your data with third parties, because we do not collect it in the first place. TapFate contains <strong>no third-party analytics SDKs, no advertising networks, and no social media trackers.</strong></p>
+      <p>The application is distributed through the Google Play Store. Your interactions with the store listing itself (such as installing or reviewing the app) are governed by <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google’s Privacy Policy</a>, not this one.</p>
+    </section>
+
+    <!-- ============ CHILDREN ============ -->
+    <section id="children">
+      <h2><span class="num">07</span> Children’s privacy</h2>
+      <p>TapFate does not collect personal data from anyone, including children. The app is suitable for all ages, and because no data is collected, there is nothing gathered from users of any age.</p>
+    </section>
+
+    <!-- ============ RIGHTS ============ -->
+    <section id="rights">
+      <h2><span class="num">08</span> Your rights (GDPR)</h2>
+      <p>If you are located in the European Union or European Economic Area, the General Data Protection Regulation (GDPR) grants you rights over your personal data — including the rights of access, rectification, erasure, restriction, portability, and objection.</p>
+      <p>Because TapFate does <strong>not</strong> collect or store any personal data on our servers, we hold no personal information about you to access, correct, export, or delete. Any data the app generates (such as your settings and participant names) lives only on your device and is fully under your control; uninstalling the app or clearing its data removes it entirely.</p>
+    </section>
+
+    <!-- ============ CHANGES ============ -->
+    <section id="changes">
+      <h2><span class="num">09</span> Changes to this policy</h2>
+      <p>We may update this privacy policy as needed — for example, to reflect changes in the app or in legal requirements. Any changes will be posted to this page, and the “Last updated” date below will be revised. We encourage you to review this page periodically.</p>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section id="contact">
+      <h2><span class="num">10</span> Contact</h2>
+      <p>If you have any questions about this privacy policy or the app’s handling of data, you can email us at <a href="mailto:security@compyra.com?subject=Regarding%20TapFate%20app">security@compyra.com</a>, reach us through the <strong>Google Play Store listing</strong> for TapFate, or via <a href="https://labidi.eu">labidi.eu</a>.</p>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <p><span class="ft-brand">TapFate</span> — a <a href="https://labidi.eu">labidi.eu</a> project</p>
+    <nav aria-label="Site links">
+      <a href="/">Home</a>
+      <a href="/privacy/">Privacy</a>
+    </nav>
+    <p><span class="pill">Privacy-first · offline by design</span></p>
+    <p>Last updated: 2026-07-21</p>
+  </footer>
+
+</div>
+</body>
+</html>

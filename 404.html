@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>404 — Page Not Found · TapFate</title>
+    <meta name="description" content="The page you were looking for could not be found. Return to TapFate — the fair, random first-player and team picker.">
+    <meta name="robots" content="noindex, follow">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="color-scheme" content="dark light">
+    <link rel="canonical" href="https://tapfate.labidi.eu/404.html">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/favicon.svg">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TapFate">
+    <meta property="og:title" content="404 — Page Not Found · TapFate">
+    <meta property="og:description" content="The page you were looking for could not be found.">
+    <meta property="og:url" content="https://tapfate.labidi.eu/404.html">
+    <meta property="og:image" content="https://tapfate.labidi.eu/favicon.svg">
+    <meta property="og:image:alt" content="TapFate logo">
+    <meta property="og:locale" content="en">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="404 — Page Not Found · TapFate">
+    <meta name="twitter:description" content="The page you were looking for could not be found.">
+    <meta name="twitter:image" content="https://tapfate.labidi.eu/favicon.svg">
+
+    <style>
+      /* ==========================================================
+         TapFate — 404
+         Single-file, offline-safe. No external CSS/JS/fonts/CDN.
+         ========================================================== */
+      :root {
+        --bg: #0a0a0a;
+        --bg-2: #131320;
+        --surface: #17172a;
+        --surface-2: #1f1f38;
+        --border: #2c2c4a;
+        --ink: #ececf4;
+        --ink-dim: #a9adc9;
+        --ink-faint: #7d81a3;
+        --gold: #FFD700;
+        --green: #4CAF50;
+        --purple: #667eea;
+        --accent: #8aa0ff;
+        --radius: 16px;
+        --shadow: 0 10px 40px rgba(0,0,0,.5);
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f4f5fb;
+          --bg-2: #eaecf6;
+          --surface: #ffffff;
+          --surface-2: #f0f2fb;
+          --border: #d6d9ec;
+          --ink: #191c2c;
+          --ink-dim: #4a5170;
+          --ink-faint: #6b7290;
+          --gold: #9a7b16;
+          --green: #2f8f36;
+          --purple: #4a5fd0;
+          --accent: #4059c7;
+          --shadow: 0 10px 40px rgba(20,25,60,.12);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(1000px 500px at 50% -10%, rgba(102,126,234,.14), transparent 60%),
+          var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        line-height: 1.6;
+        padding:
+          calc(env(safe-area-inset-top) + 24px)
+          calc(env(safe-area-inset-right) + 20px)
+          calc(env(safe-area-inset-bottom) + 24px)
+          calc(env(safe-area-inset-left) + 20px);
+        text-align: center;
+      }
+
+      .card {
+        max-width: 480px;
+        width: 100%;
+        background: linear-gradient(180deg, var(--surface), var(--bg-2));
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: clamp(28px, 7vw, 48px) clamp(20px, 6vw, 40px);
+      }
+
+      .logo {
+        width: clamp(72px, 20vw, 96px);
+        height: clamp(72px, 20vw, 96px);
+        margin: 0 auto 8px;
+        display: block;
+      }
+
+      .code {
+        font-size: clamp(64px, 22vw, 110px);
+        font-weight: 800;
+        letter-spacing: .02em;
+        line-height: 1;
+        margin: 8px 0 0;
+        background: linear-gradient(120deg, var(--green), var(--purple) 55%, var(--gold));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .title {
+        font-size: clamp(18px, 5vw, 24px);
+        font-weight: 700;
+        margin: 4px 0 10px;
+        color: var(--ink);
+      }
+
+      .msg {
+        color: var(--ink-dim);
+        margin: 0 auto 26px;
+        max-width: 42ch;
+        font-size: clamp(14px, 3.6vw, 16px);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        transition: transform .15s ease, filter .15s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn.primary {
+        background: linear-gradient(120deg, var(--green), var(--purple));
+        color: #fff;
+        border-color: transparent;
+      }
+      .btn.primary:hover { filter: brightness(1.08); }
+      .btn.secondary {
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+      .btn.secondary:hover { border-color: var(--accent); }
+      .btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      footer {
+        margin-top: 28px;
+        font-size: 13px;
+        color: var(--ink-faint);
+      }
+      footer a { color: var(--accent); text-decoration: none; }
+      footer a:hover { text-decoration: underline; }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <img src="/favicon.svg" alt="TapFate logo" class="logo" width="96" height="96">
+        <p class="code">404</p>
+        <h1 class="title">This one didn’t get picked</h1>
+        <p class="msg">
+            The page you were looking for isn’t here — it may have moved, been renamed,
+            or never existed. Let fate guide you back.
+        </p>
+        <div class="actions">
+            <a class="btn primary" href="/">Back to TapFate</a>
+            <a class="btn secondary" href="/privacy/">Privacy</a>
+        </div>
+        <footer>
+            <a href="https://labidi.eu">labidi.eu</a> project
+        </footer>
+    </main>
+</body>
+</html>
