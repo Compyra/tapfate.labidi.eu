@@ -5,9 +5,7 @@
 Everyone lands a finger on the screen, the hive buzzes, and one player is picked
 at random. Also splits a group into two or three balanced teams.
 
-Live at **[tapfate.labidi.eu](https://tapfate.labidi.eu)** *(a BeeFirst domain is
-planned; the current host is kept so existing installs and deep links keep
-working).*
+Live at **[beefirst.labidi.eu](https://beefirst.labidi.eu)**.
 
 ## What it does
 

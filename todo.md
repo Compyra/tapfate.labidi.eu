@@ -4,7 +4,7 @@
 > every bug found and fixed, lives in the app repo:
 > `../tapfate-apk/todo2.md`.
 >
-> The domain is deliberately still `tapfate.labidi.eu`; the rename is planned.
+> The site is live at `beefirst.labidi.eu`.
 
 ---
 
@@ -52,13 +52,14 @@
 ## 🔜 Remaining
 
 ### Domain & hosting
-- [ ] Register the BeeFirst domain (`beefirst.app` preferred).
-- [ ] Update `CNAME` and the GitHub Pages custom domain.
-- [ ] Update canonical / OG / Twitter / JSON-LD URLs, `robots.txt`, `sitemap.xml`.
-- [ ] Keep `tapfate.labidi.eu` alive with a 301 — installed PWAs and the Android
-      app both still point at it.
-- [ ] Serve `/.well-known/assetlinks.json` from **both** hosts, and update
-      `BASE_URL` / `BASE_HOST` plus the deep-link host in the app repo.
+- [x] Moved to **`beefirst.labidi.eu`** — `CNAME`, canonical / OG / Twitter /
+      JSON-LD URLs, `robots.txt` and `sitemap.xml` all updated, and `BASE_URL` /
+      `BASE_HOST` plus the deep-link host in the app repo.
+- [ ] **Keep `tapfate.labidi.eu` resolving with a 301 to the new host.** The
+      published TapFate app and any installed PWA still point at the old
+      hostname; if it stops answering they show the offline page.
+- [ ] Point the GitHub Pages custom domain at `beefirst.labidi.eu` and re-issue
+      the HTTPS certificate.
 
 ### GitHub
 - [ ] Rename the repository to `beefirst` (GitHub redirects old URLs; update
