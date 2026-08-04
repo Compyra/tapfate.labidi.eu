@@ -1,8 +1,45 @@
+/* ==========================================================================
+   BeeFirst — who goes first? Let the hive decide.
+   Dark "hive" stage, amber/honey accents, bee-ball player markers.
+   ========================================================================== */
+
+:root {
+    --hive: #0d0b07;
+    --hive-2: #151107;
+    --surface: rgba(26, 23, 16, 0.97);
+    --surface-2: rgba(255, 255, 255, 0.06);
+    --amber: #f5a623;
+    --honey: #ffd200;
+    --wing: #bfe9ff;
+    --text: #fdf6e6;
+    --muted: #b9ab8e;
+    --danger: #e5533d;
+    --line: rgba(245, 166, 35, 0.22);
+    --ball-size: 120px;
+    --radius: 12px;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
+}
+
+/* The background lives on <html>, not <body>: a body background propagates to
+   the canvas and is painted by the root, so `filter: grayscale()` on <body>
+   would leave it in full colour in black-and-white mode. */
+html {
+    background-color: var(--hive);
+    background-image:
+        radial-gradient(1100px 680px at 50% -20%, rgba(245, 166, 35, 0.16), transparent 62%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath fill='%23f5a623' fill-opacity='0.04' fill-rule='evenodd' d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81V33.5zM15 0v7.5L27.99 15H28v-2.31l-11-6.34V0h-2zm0 49v-8l12.99-7.5H28v2.31l-11 6.34V49h-2z'/%3E%3C/svg%3E");
+    background-size: auto, 84px 147px;
+    background-attachment: fixed;
+}
+
+html.bw {
+    filter: grayscale(100%);
 }
 
 body {
@@ -11,8 +48,7 @@ body {
     height: 100dvh;
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    background: #000;
-    color: #fff;
+    color: var(--text);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -20,16 +56,68 @@ body {
     overscroll-behavior: none;
 }
 
-/* Burger Menu Button */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- Brand lockup ------------------------------------------------ */
+
+.brand {
+    position: fixed;
+    top: calc(18px + env(safe-area-inset-top, 0px));
+    left: calc(20px + env(safe-area-inset-left, 0px));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 900;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+}
+
+.brand-name {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--text);
+}
+
+.brand-name span {
+    color: var(--amber);
+}
+
+.brand.dimmed {
+    opacity: 0;
+}
+
+/* ---------- Burger menu ------------------------------------------------- */
+
 .burger-menu {
     position: fixed;
     top: calc(20px + env(safe-area-inset-top, 0px));
     right: calc(20px + env(safe-area-inset-right, 0px));
     width: 50px;
     height: 50px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-radius: 10px;
+    /* Opaque so the icon stays legible when the manual-mode list scrolls a
+       bright button underneath it. */
+    background: rgba(21, 17, 7, 0.92);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
     cursor: pointer;
     z-index: 1000;
     display: flex;
@@ -37,19 +125,24 @@ body {
     justify-content: center;
     align-items: center;
     gap: 6px;
-    transition: all 0.3s ease;
+    transition: background 0.3s ease, border-color 0.3s ease;
 }
 
 .burger-menu:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(56, 41, 14, 0.95);
+}
+
+.burger-menu:focus-visible {
+    outline: 3px solid var(--honey);
+    outline-offset: 3px;
 }
 
 .burger-menu span {
     width: 25px;
     height: 3px;
-    background: #fff;
+    background: var(--amber);
     border-radius: 2px;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
 .burger-menu.active span:nth-child(1) {
@@ -64,7 +157,8 @@ body {
     transform: translateY(-9px) rotate(-45deg);
 }
 
-/* Settings Panel */
+/* ---------- Settings panel ---------------------------------------------- */
+
 .settings-panel {
     position: fixed;
     top: 0;
@@ -73,16 +167,15 @@ body {
     max-width: 400px;
     height: 100vh;
     height: 100dvh;
-    background: rgba(20, 20, 20, 0.98);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: -5px 0 20px rgba(0, 0, 0, 0.5);
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+    box-shadow: -5px 0 30px rgba(0, 0, 0, 0.6);
     z-index: 999;
     transition: right 0.4s ease;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     padding-top: env(safe-area-inset-top, 0px);
-    /* Allow touch interactions in settings */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     touch-action: auto;
     user-select: auto;
     -webkit-user-select: auto;
@@ -94,12 +187,13 @@ body {
 
 .settings-header {
     padding: 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--line);
 }
 
 .settings-header h2 {
     font-size: 24px;
-    font-weight: 600;
+    font-weight: 700;
+    color: var(--amber);
 }
 
 .settings-content {
@@ -111,10 +205,12 @@ body {
 }
 
 .settings-section h3 {
-    font-size: 18px;
-    font-weight: 500;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     margin-bottom: 15px;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--muted);
 }
 
 .setting-item {
@@ -133,8 +229,9 @@ body {
 .setting-item input[type="checkbox"] {
     width: 20px;
     height: 20px;
+    flex: none;
     cursor: pointer;
-    accent-color: #4CAF50;
+    accent-color: var(--amber);
     touch-action: auto;
 }
 
@@ -142,51 +239,75 @@ body {
     width: 100%;
     padding: 10px;
     margin-top: 8px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 5px;
-    color: #fff;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
     font-size: 16px;
     touch-action: auto;
 }
 
+.setting-item input:focus-visible,
+.settings-panel button:focus-visible,
+.settings-footer a:focus-visible {
+    outline: 3px solid var(--honey);
+    outline-offset: 2px;
+}
+
 .setting-item input[type="number"]:focus {
     outline: none;
-    border-color: #4CAF50;
+    border-color: var(--amber);
+}
+
+.settings-footer {
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.settings-footer a {
+    color: var(--amber);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.settings-footer a:hover {
+    text-decoration: underline;
 }
 
 .reset-btn {
     width: 100%;
     padding: 12px;
-    background: rgba(244, 67, 54, 0.2);
-    border: 1px solid rgba(244, 67, 54, 0.4);
-    color: #fff;
-    border-radius: 5px;
+    background: rgba(229, 83, 61, 0.16);
+    border: 1px solid rgba(229, 83, 61, 0.45);
+    color: var(--text);
+    border-radius: 6px;
     cursor: pointer;
     font-size: 16px;
-    transition: all 0.3s ease;
+    transition: background 0.3s ease;
     touch-action: auto;
 }
 
 .reset-btn:hover {
-    background: rgba(244, 67, 54, 0.3);
+    background: rgba(229, 83, 61, 0.28);
 }
 
 .test-mode-btn {
     width: 100%;
     padding: 12px;
-    background: rgba(76, 175, 80, 0.2);
-    border: 1px solid rgba(76, 175, 80, 0.4);
-    color: #fff;
-    border-radius: 5px;
+    background: rgba(245, 166, 35, 0.16);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 6px;
     cursor: pointer;
     font-size: 16px;
-    transition: all 0.3s ease;
+    transition: background 0.3s ease;
     touch-action: auto;
 }
 
 .test-mode-btn:hover:not(:disabled) {
-    background: rgba(76, 175, 80, 0.3);
+    background: rgba(245, 166, 35, 0.28);
 }
 
 .test-mode-btn:disabled {
@@ -194,23 +315,31 @@ body {
     cursor: not-allowed;
 }
 
-/* Game Area */
+/* ---------- Game area --------------------------------------------------- */
+
 .game-area {
     width: 100%;
     height: 100vh;
     height: 100dvh;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     position: relative;
 }
 
+/* Anchored near the top rather than dead centre: fingers land in the middle of
+   the screen, and centred text ended up buried under the markers. */
 .instruction-text {
+    margin-top: calc(88px + env(safe-area-inset-top, 0px));
     font-size: 22px;
+    font-weight: 500;
     text-align: center;
-    opacity: 0.5;
+    color: var(--text);
+    background: rgba(13, 11, 7, 0.78);
+    border: 1px solid var(--line);
+    border-radius: 999px;
     transition: opacity 0.3s ease;
-    padding: 20px;
+    padding: 12px 26px;
     max-width: 90%;
 }
 
@@ -218,7 +347,6 @@ body {
     opacity: 0;
 }
 
-/* Touch Container */
 #touch-container {
     position: fixed;
     top: 0;
@@ -230,153 +358,313 @@ body {
     z-index: 100;
 }
 
-/* Touch Indicator */
+/* ---------- Bee-ball player marker -------------------------------------- */
+
 .touch-indicator {
+    --ball: hsl(45, 90%, 55%);
+    --spin: 0deg;
     position: absolute;
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 48px;
-    font-weight: bold;
+    width: var(--ball-size);
+    height: var(--ball-size);
     transform: translate(-50%, -50%);
-    transition: all 0.3s ease;
     pointer-events: none;
-    border: 3px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
-    /* Always white text with black outline for readability */
-    color: white !important;
-    text-shadow: 
-        -2px -2px 0 #000,
-        2px -2px 0 #000,
-        -2px 2px 0 #000,
-        2px 2px 0 #000,
-        -2px 0 0 #000,
-        2px 0 0 #000,
-        0 -2px 0 #000,
-        0 2px 0 #000,
-        -3px -3px 4px rgba(0,0,0,0.8),
-        3px 3px 4px rgba(0,0,0,0.8);
+    font-size: calc(var(--ball-size) * 0.36);
+    transition: opacity 0.3s ease;
+}
+
+/* Everything that makes a marker look like a bee turns as one unit, so its
+   wings, antennae and stripes can never disagree about which way it faces.
+   Each bee gets its own random --spin. The number sits outside this wrapper so
+   it stays upright and readable. */
+.bee {
+    position: absolute;
+    inset: 0;
+    transform: rotate(var(--spin));
+}
+
+.bee-antenna {
+    position: absolute;
+    top: -19%;
+    width: 5%;
+    height: 27%;
+    z-index: 1;
+    border-radius: 999px;
+    background: var(--honey);
+    transform-origin: 50% 100%;
+}
+
+/* The knob on the tip. */
+.bee-antenna::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 260%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -55%);
+    border-radius: 50%;
+    background: var(--honey);
+}
+
+.bee-antenna-l {
+    left: 31%;
+    transform: rotate(-24deg);
+}
+
+.bee-antenna-r {
+    right: 31%;
+    transform: rotate(24deg);
+}
+
+.bee-body {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 50%;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.5), transparent 45%),
+        var(--ball);
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    box-shadow:
+        0 0 26px rgba(255, 255, 255, 0.16),
+        inset 0 -14px 26px rgba(0, 0, 0, 0.3);
+}
+
+/* Bee stripes, painted over the player's own colour so any colour still
+   reads as a bee. */
+.bee-body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        180deg,
+        transparent 0 14%,
+        rgba(15, 12, 6, 0.78) 14% 26%
+    );
+    pointer-events: none;
+}
+
+/* Wings sit on top of the body, about a third of the way down. */
+.bee-wing {
+    position: absolute;
+    top: 20%;
+    width: 48%;
+    height: 26%;
+    z-index: 3;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+.bee-wing-l {
+    left: -20%;
+    transform-origin: 88% 70%;
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.72), rgba(191, 233, 255, 0.22));
+    animation: flapLeft 1.5s ease-in-out infinite;
+}
+
+.bee-wing-r {
+    right: -20%;
+    transform-origin: 12% 70%;
+    background: linear-gradient(210deg, rgba(255, 255, 255, 0.72), rgba(191, 233, 255, 0.22));
+    animation: flapRight 1.5s ease-in-out infinite;
+}
+
+@keyframes flapLeft {
+    0%, 100% { transform: rotate(-26deg) scaleY(1); }
+    50%      { transform: rotate(-42deg) scaleY(0.62); }
+}
+
+@keyframes flapRight {
+    0%, 100% { transform: rotate(26deg) scaleY(1); }
+    50%      { transform: rotate(42deg) scaleY(0.62); }
+}
+
+.bee-label {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+    font-weight: 800;
+    color: #fff;
+    text-shadow:
+        -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000,
+        -2px 0 0 #000, 2px 0 0 #000, 0 -2px 0 #000, 0 2px 0 #000,
+        0 3px 8px rgba(0, 0, 0, 0.85);
+}
+
+.bee-label .bee-team {
+    font-size: 0.5em;
+    font-weight: 600;
+    margin-top: 0.25em;
+    opacity: 0.95;
+}
+
+/* Test markers are drawn with a dashed rim so they are never mistaken for a
+   real finger. Declared before .dimmed/.winner so those still win. */
+.touch-indicator.test-finger {
+    opacity: 0.75;
+}
+
+.touch-indicator.test-finger .bee-body {
+    border-style: dashed;
+}
+
+.touch-indicator.dimmed {
+    opacity: 0.3;
+}
+
+.touch-indicator.dimmed .bee-wing {
+    animation-play-state: paused;
 }
 
 .touch-indicator.winner {
-    animation: winnerPulse 1s ease-in-out infinite;
-    border-width: 5px;
-    box-shadow: 0 0 50px currentColor, 0 0 100px currentColor;
+    opacity: 1;
     z-index: 200;
+    animation: winnerPulse 1s ease-in-out infinite;
 }
 
-@keyframes winnerPulse {
-    0%, 100% {
-        transform: translate(-50%, -50%) scale(1);
-    }
-    50% {
-        transform: translate(-50%, -50%) scale(1.2);
-    }
+.touch-indicator.winner .bee-body {
+    border-color: var(--honey);
+    box-shadow:
+        0 0 40px var(--honey),
+        0 0 90px rgba(255, 210, 0, 0.45),
+        inset 0 -14px 26px rgba(0, 0, 0, 0.3);
+}
+
+.touch-indicator.winner .bee-wing {
+    animation-duration: 0.28s;
 }
 
 .touch-indicator.winner::before {
     content: '';
     position: absolute;
+    left: 50%;
+    top: 50%;
     width: 200%;
     height: 200%;
     border-radius: 50%;
-    background: radial-gradient(circle, currentColor 0%, transparent 70%);
-    opacity: 0.3;
+    background: radial-gradient(circle, var(--ball) 0%, transparent 70%);
     animation: winnerRipple 2s ease-out infinite;
 }
 
-@keyframes winnerRipple {
-    0% {
-        transform: scale(0);
-        opacity: 0.5;
-    }
-    100% {
-        transform: scale(1);
-        opacity: 0;
-    }
-}
-
 .touch-indicator.winner::after {
-    content: '★';
+    content: '\2605';
     position: absolute;
-    font-size: 40px;
-    top: -40px;
+    left: 50%;
+    top: -1.35em;
+    z-index: 6;
+    transform: translateX(-50%);
+    font-size: 0.85em;
+    color: var(--honey);
+    text-shadow: 0 0 14px rgba(255, 210, 0, 0.8);
     animation: starFloat 2s ease-in-out infinite;
 }
 
+@keyframes winnerPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50%      { transform: translate(-50%, -50%) scale(1.16); }
+}
+
+@keyframes winnerRipple {
+    0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.5; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
 @keyframes starFloat {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-10px);
-    }
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(-10px); }
 }
 
-/* Mobile Specific */
-@media screen and (max-width: 480px) {
-    .burger-menu {
-        width: 45px;
-        height: 45px;
-        top: 15px;
-        right: 15px;
-    }
-    
-    .settings-panel {
-        max-width: 100%;
-    }
-    
-    .instruction-text {
-        font-size: 18px;
-    }
-    
-    .touch-indicator {
-        width: 100px;
-        height: 100px;
-        font-size: 40px;
-    }
-    
-    .double-tap-prompt {
-        font-size: 16px;
-        padding: 12px 24px;
-        bottom: 30px;
-    }
-    
-    .countdown-display {
-        font-size: 120px;
-    }
+/* ---------- Countdown --------------------------------------------------- */
+
+.countdown-display {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 180px;
+    font-weight: 800;
+    color: var(--honey);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 600;
+    text-shadow:
+        0 0 40px rgba(255, 210, 0, 0.75),
+        0 0 90px rgba(245, 166, 35, 0.45),
+        0 5px 30px rgba(0, 0, 0, 0.6);
+    animation: countdownPulse 1s ease-in-out infinite;
 }
 
-/* Landscape Mobile */
-@media screen and (max-height: 500px) and (orientation: landscape) {
-    .burger-menu {
-        top: 10px;
-        right: 10px;
-        width: 40px;
-        height: 40px;
-    }
-    
-    .touch-indicator {
-        width: 80px;
-        height: 80px;
-        font-size: 32px;
-    }
-    
-    .double-tap-prompt {
-        font-size: 14px;
-        padding: 10px 20px;
-        bottom: 20px;
-    }
-    
-    .countdown-display {
-        font-size: 100px;
-    }
+.countdown-display.visible {
+    opacity: 0.95;
 }
 
-/* Manual Mode Interface */
+@keyframes countdownPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50%      { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+/* ---------- Double-tap prompt ------------------------------------------- */
+
+.double-tap-prompt {
+    position: fixed;
+    bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    /* A fixed element with `left: 50%` and auto width only gets the right half
+       of the viewport to lay out in, so on a phone the label wrapped. */
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    background: rgba(38, 28, 10, 0.85);
+    padding: 15px 30px;
+    border-radius: 50px;
+    border: 2px solid var(--line);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 500;
+    transform: translateX(-50%);
+    animation: floatUpDown 2s ease-in-out infinite;
+    box-shadow: 0 5px 24px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+}
+
+.double-tap-prompt.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.double-tap-prompt:hover {
+    background: rgba(56, 41, 14, 0.92);
+    border-color: var(--amber);
+}
+
+@keyframes floatUpDown {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(-10px); }
+}
+
+.double-tap-prompt span {
+    display: inline-block;
+    animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+    0%, 100% { text-shadow: 0 0 10px rgba(255, 210, 0, 0.45); }
+    50%      { text-shadow: 0 0 20px rgba(255, 210, 0, 0.8), 0 0 30px rgba(245, 166, 35, 0.5); }
+}
+
+/* ---------- Manual mode ------------------------------------------------- */
+
 .manual-mode-interface {
     display: none;
     position: fixed;
@@ -385,12 +673,15 @@ body {
     width: 100%;
     height: 100vh;
     height: 100dvh;
-    background: #000;
+    background: var(--hive);
+    background-image: radial-gradient(1000px 600px at 50% -10%, rgba(245, 166, 35, 0.12), transparent 60%);
     z-index: 50;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     padding: 20px;
     padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    touch-action: auto;
 }
 
 .manual-mode-interface.active {
@@ -409,11 +700,12 @@ body {
     font-size: 32px;
     margin-bottom: 10px;
     text-align: center;
+    color: var(--amber);
 }
 
 .manual-subtitle {
     text-align: center;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--muted);
     margin-bottom: 30px;
     font-size: 16px;
 }
@@ -426,33 +718,35 @@ body {
 
 .participant-input-section input {
     flex: 1;
+    min-width: 0;
     padding: 15px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 2px solid rgba(255, 255, 255, 0.2);
+    background: var(--surface-2);
+    border: 2px solid var(--line);
     border-radius: 8px;
-    color: #fff;
+    color: var(--text);
     font-size: 16px;
 }
 
 .participant-input-section input:focus {
     outline: none;
-    border-color: #4CAF50;
+    border-color: var(--amber);
 }
 
 .add-btn {
     padding: 15px 30px;
-    background: #4CAF50;
+    background: var(--amber);
     border: none;
     border-radius: 8px;
-    color: #fff;
+    color: #1a1710;
     font-size: 16px;
+    font-weight: 700;
     cursor: pointer;
     transition: background 0.3s ease;
     white-space: nowrap;
 }
 
 .add-btn:hover {
-    background: #45a049;
+    background: var(--honey);
 }
 
 .add-btn:active {
@@ -464,24 +758,32 @@ body {
     max-height: 300px;
     overflow-y: auto;
     margin-bottom: 20px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
     border-radius: 8px;
     padding: 10px;
+}
+
+.participants-empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 20px;
 }
 
 .participant-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     padding: 12px 15px;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-2);
     border-radius: 6px;
     margin-bottom: 8px;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease;
 }
 
 .participant-item:hover {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.12);
 }
 
 .participant-info {
@@ -489,11 +791,13 @@ body {
     align-items: center;
     gap: 12px;
     flex: 1;
+    min-width: 0;
 }
 
 .participant-color {
     width: 30px;
     height: 30px;
+    flex: none;
     border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.3);
 }
@@ -501,21 +805,25 @@ body {
 .participant-name {
     font-size: 16px;
     font-weight: 500;
+    /* `anywhere` would drop the min-content width to one character and let
+       flexbox squeeze the name into a vertical stack. */
+    overflow-wrap: break-word;
 }
 
 .remove-participant-btn {
-    background: rgba(244, 67, 54, 0.3);
-    border: 1px solid rgba(244, 67, 54, 0.5);
-    color: #fff;
+    background: rgba(229, 83, 61, 0.25);
+    border: 1px solid rgba(229, 83, 61, 0.5);
+    color: var(--text);
     padding: 6px 12px;
     border-radius: 4px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease;
     font-size: 14px;
+    white-space: nowrap;
 }
 
 .remove-participant-btn:hover {
-    background: rgba(244, 67, 54, 0.5);
+    background: rgba(229, 83, 61, 0.45);
 }
 
 .manual-actions {
@@ -527,19 +835,19 @@ body {
 .randomize-btn {
     flex: 1;
     padding: 18px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--honey) 0%, var(--amber) 100%);
     border: none;
     border-radius: 8px;
-    color: #fff;
+    color: #1a1710;
     font-size: 18px;
-    font-weight: 600;
+    font-weight: 800;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .randomize-btn:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 10px 24px rgba(245, 166, 35, 0.35);
 }
 
 .randomize-btn:active:not(:disabled) {
@@ -548,28 +856,37 @@ body {
 
 .randomize-btn:disabled {
     background: rgba(255, 255, 255, 0.1);
+    color: var(--muted);
     cursor: not-allowed;
-    opacity: 0.5;
 }
 
 .clear-btn {
     padding: 18px 30px;
-    background: rgba(244, 67, 54, 0.2);
-    border: 1px solid rgba(244, 67, 54, 0.4);
+    background: rgba(229, 83, 61, 0.16);
+    border: 1px solid rgba(229, 83, 61, 0.45);
     border-radius: 8px;
-    color: #fff;
+    color: var(--text);
     font-size: 16px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background 0.3s ease;
 }
 
 .clear-btn:hover {
-    background: rgba(244, 67, 54, 0.3);
+    background: rgba(229, 83, 61, 0.28);
 }
+
+.manual-mode-interface button:focus-visible,
+.manual-mode-interface input:focus-visible {
+    outline: 3px solid var(--honey);
+    outline-offset: 2px;
+}
+
+/* ---------- Results ----------------------------------------------------- */
 
 .result-display {
     display: none;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
     border-radius: 12px;
     padding: 20px;
     animation: fadeInScale 0.5s ease;
@@ -580,22 +897,16 @@ body {
 }
 
 @keyframes fadeInScale {
-    from {
-        opacity: 0;
-        transform: scale(0.9);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1); }
 }
 
 .result-title {
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 700;
     margin-bottom: 15px;
     text-align: center;
-    color: #4CAF50;
+    color: var(--amber);
 }
 
 .result-order {
@@ -605,12 +916,11 @@ body {
 .result-item {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 12px;
     padding: 15px;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.06);
     border-radius: 8px;
     margin-bottom: 10px;
-    transition: all 0.3s ease;
     animation: slideIn 0.5s ease backwards;
 }
 
@@ -622,159 +932,134 @@ body {
 .result-item:nth-child(n+6) { animation-delay: 0.6s; }
 
 @keyframes slideIn {
-    from {
-        opacity: 0;
-        transform: translateX(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
+    from { opacity: 0; transform: translateX(-20px); }
+    to   { opacity: 1; transform: translateX(0); }
 }
 
 .result-item.winner {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
-    border: 2px solid rgba(102, 126, 234, 0.6);
-    box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, rgba(255, 210, 0, 0.22) 0%, rgba(245, 166, 35, 0.22) 100%);
+    border: 2px solid rgba(255, 210, 0, 0.55);
+    box-shadow: 0 0 20px rgba(245, 166, 35, 0.3);
 }
 
 .result-position {
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 800;
     min-width: 40px;
     text-align: center;
+    color: var(--amber);
 }
 
 .result-color {
     width: 40px;
     height: 40px;
+    flex: none;
     border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
 .result-name {
     flex: 1;
+    min-width: 0;
     font-size: 18px;
     font-weight: 500;
+    overflow-wrap: break-word;
 }
 
 .result-badge {
-    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
-    color: #000;
+    background: linear-gradient(135deg, var(--honey) 0%, var(--amber) 100%);
+    color: #1a1710;
     padding: 6px 15px;
     border-radius: 20px;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 800;
+    white-space: nowrap;
 }
 
-/* Test mode indicator */
-.test-finger {
-    opacity: 0.7;
-    border-style: dashed !important;
+.team-group {
+    margin-bottom: 20px;
+    padding-left: 15px;
+    border-left: 4px solid var(--amber);
 }
 
-/* Double Tap Prompt */
-.double-tap-prompt {
-    position: fixed;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    padding: 15px 30px;
-    border-radius: 50px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    font-size: 18px;
-    font-weight: 500;
-    color: #fff;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-    z-index: 500;
-    animation: floatUpDown 2s ease-in-out infinite;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
-    cursor: pointer;
+.team-group h4 {
+    margin: 10px 0;
 }
 
-.countdown-display {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 180px;
-    font-weight: bold;
-    color: #fff;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-    z-index: 600;
-    text-shadow: 0 0 40px rgba(255, 255, 255, 0.8), 
-                 0 0 80px rgba(255, 255, 255, 0.5),
-                 0 5px 30px rgba(0, 0, 0, 0.5);
-    animation: countdownPulse 1s ease-in-out infinite;
-}
-
-.countdown-display.visible {
-    opacity: 0.9;
-}
-
-@keyframes countdownPulse {
-    0%, 100% {
-        transform: translate(-50%, -50%) scale(1);
-    }
-    50% {
-        transform: translate(-50%, -50%) scale(1.1);
-    }
-}
-
-.double-tap-prompt.visible {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.double-tap-prompt:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.5);
-}
-
-@keyframes floatUpDown {
-    0%, 100% {
-        transform: translateX(-50%) translateY(0);
-    }
-    50% {
-        transform: translateX(-50%) translateY(-10px);
-    }
-}
-
-.double-tap-prompt span {
-    display: inline-block;
-    animation: pulseGlow 2s ease-in-out infinite;
-}
-
-@keyframes pulseGlow {
-    0%, 100% {
-        text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-    }
-    50% {
-        text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 30px rgba(255, 255, 255, 0.5);
-    }
-}
+/* ---------- Responsive -------------------------------------------------- */
 
 @media screen and (max-width: 480px) {
-    .manual-mode-content {
-        margin-top: 20px;
+    :root { --ball-size: 100px; }
+
+    .brand {
+        top: calc(14px + env(safe-area-inset-top, 0px));
+        left: calc(15px + env(safe-area-inset-left, 0px));
     }
-    
-    .manual-mode-content h2 {
-        font-size: 24px;
+
+    .brand-mark { width: 28px; height: 28px; }
+    .brand-name { font-size: 16px; }
+
+    .burger-menu {
+        width: 45px;
+        height: 45px;
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        right: calc(15px + env(safe-area-inset-right, 0px));
     }
-    
-    .participant-input-section {
-        flex-direction: column;
+
+    .settings-panel { max-width: 100%; }
+
+    .instruction-text {
+        font-size: 17px;
+        padding: 10px 18px;
+        margin-top: calc(66px + env(safe-area-inset-top, 0px));
     }
-    
-    .manual-actions {
-        flex-direction: column;
+
+    .double-tap-prompt {
+        font-size: 16px;
+        padding: 12px 24px;
+        bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .countdown-display { font-size: 120px; }
+
+    .manual-mode-content { margin-top: 20px; }
+    .manual-mode-content h2 { font-size: 24px; }
+    .participant-input-section { flex-direction: column; }
+    .manual-actions { flex-direction: column; }
+}
+
+@media screen and (max-height: 500px) and (orientation: landscape) {
+    :root { --ball-size: 80px; }
+
+    .brand-name { display: none; }
+
+    .instruction-text {
+        font-size: 16px;
+        margin-top: calc(16px + env(safe-area-inset-top, 0px));
+    }
+
+    .burger-menu {
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+        width: 40px;
+        height: 40px;
+    }
+
+    .double-tap-prompt {
+        font-size: 14px;
+        padding: 10px 20px;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .countdown-display { font-size: 100px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
     }
 }

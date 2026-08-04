@@ -1,21 +1,42 @@
 {
-  "name": "TapFate — Random First Player & Team Picker",
-  "short_name": "TapFate",
-  "description": "Place your fingers on the screen and let fate pick who goes first — a fair, random first-player and team picker for board games, party games and sports.",
+  "name": "BeeFirst — Who Goes First? Random First Player & Team Picker",
+  "short_name": "BeeFirst",
+  "description": "Everyone lands a finger on the screen and the hive picks who goes first — a fair, random first-player and team picker for board games, party games and sports.",
   "start_url": "./index.html",
   "scope": "./",
+  "id": "/",
   "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#0d0b07",
+  "theme_color": "#0d0b07",
   "lang": "en",
+  "dir": "ltr",
   "categories": ["games", "utilities", "entertainment"],
   "icons": [
     {
       "src": "favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

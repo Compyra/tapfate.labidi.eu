@@ -2,23 +2,63 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- user-scalable=no is deliberate: pinch-zoom would hijack the multi-touch
+         gesture the whole game is built on. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="TapFate">
-    <meta name="theme-color" content="#000000">
-    <meta name="description" content="Place your fingers on the screen and let fate pick who goes first — a fair, random first-player and team picker for board games, party games and sports.">
+    <meta name="apple-mobile-web-app-title" content="BeeFirst">
+    <meta name="theme-color" content="#0d0b07">
+    <meta name="description" content="Everyone lands a finger on the screen and the hive picks who goes first — a fair, random first-player and team picker for board games, party games and sports.">
     <meta name="color-scheme" content="dark">
-    <title>TapFate — Random First Player &amp; Team Picker</title>
+    <title>BeeFirst — Who Goes First? Random First Player &amp; Team Picker</title>
+    <link rel="canonical" href="https://tapfate.labidi.eu/">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BeeFirst">
+    <meta property="og:title" content="BeeFirst — Who Goes First? Let the bees decide.">
+    <meta property="og:description" content="Everyone lands a finger on the screen and the hive picks who goes first. Fair, random, offline, no ads.">
+    <meta property="og:url" content="https://tapfate.labidi.eu/">
+    <meta property="og:image" content="https://tapfate.labidi.eu/icons/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The BeeFirst bee-ball logo beside the wordmark BeeFirst">
+    <meta property="og:locale" content="en">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="BeeFirst — Who Goes First?">
+    <meta name="twitter:description" content="Fingers down — let the hive decide who goes first.">
+    <meta name="twitter:image" content="https://tapfate.labidi.eu/icons/og-image.png">
+
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="favicon.svg">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+    <!-- Brand lockup, hidden while a round is in progress -->
+    <header id="brand" class="brand">
+        <svg class="brand-mark" viewBox="0 0 108 108" aria-hidden="true" focusable="false">
+            <ellipse cx="38" cy="38" rx="10" ry="6" fill="#bfe9ff" opacity=".55" transform="rotate(-32 38 38)"/>
+            <ellipse cx="70" cy="38" rx="10" ry="6" fill="#bfe9ff" opacity=".55" transform="rotate(32 70 38)"/>
+            <path d="M48 38C45 31 43 28 41 27" stroke="#f5a623" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <path d="M60 38C63 31 65 28 67 27" stroke="#f5a623" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <circle cx="41" cy="27" r="2.6" fill="#ffd200"/>
+            <circle cx="67" cy="27" r="2.6" fill="#ffd200"/>
+            <circle cx="54" cy="57" r="22" fill="#f5a623"/>
+            <clipPath id="brand-ball"><circle cx="54" cy="57" r="22"/></clipPath>
+            <g clip-path="url(#brand-ball)" fill="#14110b">
+                <rect x="30" y="41" width="48" height="7"/>
+                <rect x="30" y="54" width="48" height="7"/>
+                <rect x="30" y="67" width="48" height="7"/>
+            </g>
+        </svg>
+        <span class="brand-name">Bee<span>First</span></span>
+    </header>
+
     <!-- Burger Menu Button -->
-    <button id="burger-menu" class="burger-menu" aria-label="Settings">
+    <button id="burger-menu" class="burger-menu" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-panel">
         <span></span>
         <span></span>
         <span></span>
@@ -44,7 +84,7 @@
                 <div class="setting-item">
                     <label>
                         <input type="checkbox" id="colorblind-mode">
-                        <span>Give every user a number (Colorblind mode)</span>
+                        <span>Give every bee a number (Colorblind mode)</span>
                     </label>
                 </div>
                 
@@ -59,6 +99,13 @@
                     <label>
                         <input type="checkbox" id="three-teams-mode">
                         <span>Three teams mode</span>
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <label>
+                        <input type="checkbox" id="haptics-mode">
+                        <span>Buzz on selection (vibration)</span>
                     </label>
                 </div>
                 
@@ -85,32 +132,39 @@
                 
                 <div class="setting-item">
                     <label for="effect-duration">Winner Effect Duration (seconds):</label>
-                    <input type="number" id="effect-duration" min="1" max="15" step="0.5" value="5">
+                    <input type="number" id="effect-duration" min="42" max="300" step="1" value="42">
                 </div>
                 
                 <div class="setting-item">
-                    <button id="test-mode-btn" class="test-mode-btn">Add Test Finger</button>
+                    <button id="test-mode-btn" class="test-mode-btn" type="button">Add Test Bee</button>
                 </div>
             </div>
             
-            <button id="reset-settings" class="reset-btn">Reset to Defaults</button>
+            <button id="reset-settings" class="reset-btn" type="button">Reset to Defaults</button>
+
+            <p class="settings-footer">
+                <a href="privacy/">Privacy</a> · BeeFirst keeps everything on your device.
+            </p>
         </div>
     </div>
 
     <!-- Game Area -->
     <div id="game-area" class="game-area">
-        <div id="instruction-text" class="instruction-text">Place your fingers on the screen</div>
+        <h1 id="instruction-text" class="instruction-text">Place your fingers on the screen</h1>
     </div>
 
     <!-- Touch Indicators Container -->
     <div id="touch-container"></div>
     
     <!-- Countdown Display -->
-    <div id="countdown-display" class="countdown-display"></div>
+    <div id="countdown-display" class="countdown-display" aria-hidden="true"></div>
+
+    <!-- Screen-reader announcements for phase changes -->
+    <p id="live-region" class="visually-hidden" role="status" aria-live="polite"></p>
     
     <!-- Double Tap Prompt -->
     <div id="double-tap-prompt" class="double-tap-prompt">
-        <span>Double tap to start again</span>
+        <span>Double tap for a new swarm</span>
     </div>
 
     <!-- Manual Mode Interface -->
@@ -120,21 +174,32 @@
             <p class="manual-subtitle">Enter participant names or colors</p>
             
             <div class="participant-input-section">
-                <input type="text" id="participant-input" placeholder="Enter name or color..." />
-                <button id="add-participant-btn" class="add-btn">Add</button>
+                <label class="visually-hidden" for="participant-input">Participant name or colour</label>
+                <input type="text" id="participant-input" placeholder="Enter name or color..." autocomplete="off" />
+                <button id="add-participant-btn" class="add-btn" type="button">Add</button>
             </div>
             
             <div id="participants-list" class="participants-list"></div>
             
             <div class="manual-actions">
-                <button id="randomize-btn" class="randomize-btn" disabled>Randomize Order</button>
-                <button id="clear-all-btn" class="clear-btn">Clear All</button>
+                <button id="randomize-btn" class="randomize-btn" type="button" disabled>Randomize Order</button>
+                <button id="clear-all-btn" class="clear-btn" type="button">Clear All</button>
             </div>
             
             <div id="result-display" class="result-display"></div>
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="winner-lines.js?v=3"></script>
+    <script src="script.js?v=3"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker
+                    .register('sw.js', { updateViaCache: 'none' })
+                    .catch(() => { /* offline support is optional */ });
+            });
+        }
+    </script>
 </body>
 </html>

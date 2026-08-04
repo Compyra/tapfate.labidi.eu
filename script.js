@@ -5,10 +5,14 @@ const DEFAULT_SETTINGS = {
     twoTeams: false,
     threeTeams: false,
     manualMode: false,
+    haptics: true,
     waitTime: 3,
     selectionTime: 3,
-    effectDuration: 5
+    effectDuration: 42
 };
+
+const SETTINGS_KEY = 'beefirstSettings';
+const LEGACY_SETTINGS_KEY = 'randomFirstPlayerSettings';
 
 // Game state
 let settings = { ...DEFAULT_SETTINGS };
@@ -17,6 +21,7 @@ let gamePhase = 'waiting'; // 'waiting', 'countdown', 'selecting', 'winner', 'co
 let countdownTimer = null;
 let countdownInterval = null;
 let countdownStartTime = null;
+let selectionTimer = null;
 let effectTimer = null;
 let selectedWinner = null;
 let colorPool = [];
@@ -29,8 +34,18 @@ let lastTapTime = 0;
 let tapTimeout = null;
 let teamAssignments = new Map(); // Maps touch ID to team number (1 or 2)
 let teamColors = { team1: null, team2: null, team3: null };
+let winnerLine = '';
+
+// Everyone is shown in neutral grey until the teams are revealed.
+const NEUTRAL_COLOR = 'hsl(0, 0%, 70%)';
+
+// The winner stays on screen long enough for a table to actually look up.
+const MIN_EFFECT_DURATION = 42;
+const MAX_EFFECT_DURATION = 300;
 
 // DOM Elements
+const brand = document.getElementById('brand');
+const liveRegion = document.getElementById('live-region');
 const burgerMenu = document.getElementById('burger-menu');
 const settingsPanel = document.getElementById('settings-panel');
 const gameArea = document.getElementById('game-area');
@@ -53,6 +68,7 @@ const colorblindCheckbox = document.getElementById('colorblind-mode');
 const twoTeamsCheckbox = document.getElementById('two-teams-mode');
 const threeTeamsCheckbox = document.getElementById('three-teams-mode');
 const manualModeCheckbox = document.getElementById('manual-mode');
+const hapticsCheckbox = document.getElementById('haptics-mode');
 const testModeBtn = document.getElementById('test-mode-btn');
 const waitTimeInput = document.getElementById('wait-time');
 const selectionTimeInput = document.getElementById('selection-time');
@@ -64,7 +80,8 @@ loadSettings();
 setupEventListeners();
 
 function loadSettings() {
-    const saved = localStorage.getItem('randomFirstPlayerSettings');
+    // v1 shipped under a different key; carry those preferences over once.
+    const saved = localStorage.getItem(SETTINGS_KEY) || localStorage.getItem(LEGACY_SETTINGS_KEY);
     if (saved) {
         try {
             settings = { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
@@ -72,16 +89,83 @@ function loadSettings() {
             settings = { ...DEFAULT_SETTINGS };
         }
     }
+    // Stored values predate the current ranges, and a hand-edited value could be
+    // anything at all.
+    settings.waitTime = clampSetting(settings.waitTime, 1, 10, DEFAULT_SETTINGS.waitTime);
+    settings.selectionTime = clampSetting(settings.selectionTime, 1, 10, DEFAULT_SETTINGS.selectionTime);
+    settings.effectDuration = clampSetting(
+        settings.effectDuration,
+        MIN_EFFECT_DURATION,
+        MAX_EFFECT_DURATION,
+        DEFAULT_SETTINGS.effectDuration
+    );
     updateSettingsUI();
+    saveSettings();
 }
 
 function saveSettings() {
-    localStorage.setItem('randomFirstPlayerSettings', JSON.stringify(settings));
+    try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        localStorage.removeItem(LEGACY_SETTINGS_KEY);
+    } catch (e) {
+        // Private browsing or a full quota: settings simply do not persist.
+    }
+}
+
+function setSettingsOpen(open) {
+    settingsPanel.classList.toggle('active', open);
+    burgerMenu.classList.toggle('active', open);
+    burgerMenu.setAttribute('aria-expanded', String(open));
 }
 
 function closeSettings() {
-    settingsPanel.classList.remove('active');
-    burgerMenu.classList.remove('active');
+    setSettingsOpen(false);
+}
+
+/** Short haptic "buzz". Uses the native bridge in the app, Vibration API on the web. */
+function buzz(pattern) {
+    if (!settings.haptics) return;
+    try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.buzz === 'function') {
+            const total = Array.isArray(pattern) ? pattern.reduce((a, b) => a + b, 0) : pattern;
+            window.AndroidBridge.buzz(total);
+        } else if (typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+        }
+    } catch (e) {
+        // Haptics are a nicety; never let them break a round.
+    }
+}
+
+/** Announce a phase change to screen readers. */
+function announce(message) {
+    if (liveRegion) liveRegion.textContent = message;
+}
+
+/**
+ * Pick a random line from `winner-lines.js`. That file is optional: if it fails
+ * to load the game carries on with the fallback sentence.
+ */
+function pickLine(lines, fallback) {
+    return Array.isArray(lines) && lines.length > 0
+        ? lines[Math.floor(secureRandom() * lines.length)]
+        : fallback;
+}
+
+function pickWinnerLine() {
+    const lines = typeof BEE_WINNER_LINES !== 'undefined' ? BEE_WINNER_LINES : null;
+    return pickLine(lines, 'This bee goes first!');
+}
+
+function pickTeamLine() {
+    const lines = typeof BEE_TEAM_LINES !== 'undefined' ? BEE_TEAM_LINES : null;
+    return pickLine(lines, 'Teams assigned');
+}
+
+function clampSetting(value, min, max, fallback) {
+    const number = parseFloat(value);
+    if (!Number.isFinite(number)) return fallback;
+    return Math.min(max, Math.max(min, number));
 }
 
 function updateSettingsUI() {
@@ -90,6 +174,7 @@ function updateSettingsUI() {
     twoTeamsCheckbox.checked = settings.twoTeams;
     threeTeamsCheckbox.checked = settings.threeTeams;
     manualModeCheckbox.checked = settings.manualMode;
+    hapticsCheckbox.checked = settings.haptics;
     
     // Get manual subtitle reference
     manualSubtitle = document.querySelector('.manual-subtitle');
@@ -107,15 +192,13 @@ function setupEventListeners() {
     
     const toggleMenuTouch = () => {
         lastMenuToggleTime = Date.now();
-        settingsPanel.classList.toggle('active');
-        burgerMenu.classList.toggle('active');
+        setSettingsOpen(!settingsPanel.classList.contains('active'));
     };
     
     const toggleMenuClick = () => {
         // Ignore click if it happened within 300ms of a touch (prevents double-firing)
         if (Date.now() - lastMenuToggleTime < 300) return;
-        settingsPanel.classList.toggle('active');
-        burgerMenu.classList.toggle('active');
+        setSettingsOpen(!settingsPanel.classList.contains('active'));
     };
     
     burgerMenu.addEventListener('touchstart', toggleMenuTouch, { passive: true });
@@ -146,30 +229,7 @@ function setupEventListeners() {
             threeTeamsCheckbox.checked = false;
         }
         saveSettings();
-        // Reset teams and colors when mode changes
-        teamAssignments.clear();
-        if (e.target.checked) {
-            // Update all existing touches to gray
-            activeTouches.forEach((touchData) => {
-                const grayColor = 'hsl(0, 0%, 70%)';
-                touchData.color = grayColor;
-                touchData.element.style.backgroundColor = grayColor;
-                touchData.element.style.color = getContrastColor(grayColor);
-                updateTouchIndicatorText(touchData);
-            });
-        } else {
-            // Restore individual colors
-            let index = 0;
-            activeTouches.forEach((touchData) => {
-                const newColor = getColorForTouch(index++);
-                touchData.color = newColor;
-                touchData.element.style.backgroundColor = newColor;
-                touchData.element.style.color = getContrastColor(newColor);
-                updateTouchIndicatorText(touchData);
-            });
-        }
-        updateInstructionText();
-        updateManualModeText();
+        applyTeamModeColors(e.target.checked);
     });
 
     threeTeamsCheckbox.addEventListener('change', (e) => {
@@ -180,44 +240,35 @@ function setupEventListeners() {
             twoTeamsCheckbox.checked = false;
         }
         saveSettings();
-        // Reset teams and colors when mode changes
-        teamAssignments.clear();
-        if (e.target.checked) {
-            // Update all existing touches to gray
-            activeTouches.forEach((touchData) => {
-                const grayColor = 'hsl(0, 0%, 70%)';
-                touchData.color = grayColor;
-                touchData.element.style.backgroundColor = grayColor;
-                touchData.element.style.color = getContrastColor(grayColor);
-                updateTouchIndicatorText(touchData);
-            });
-        } else {
-            // Restore individual colors
-            let index = 0;
-            activeTouches.forEach((touchData) => {
-                const newColor = getColorForTouch(index++);
-                touchData.color = newColor;
-                touchData.element.style.backgroundColor = newColor;
-                touchData.element.style.color = getContrastColor(newColor);
-                updateTouchIndicatorText(touchData);
-            });
-        }
-        updateInstructionText();
-        updateManualModeText();
+        applyTeamModeColors(e.target.checked);
+    });
+
+    hapticsCheckbox.addEventListener('change', (e) => {
+        settings.haptics = e.target.checked;
+        saveSettings();
+        if (e.target.checked) buzz(30);
     });
 
     waitTimeInput.addEventListener('change', (e) => {
-        settings.waitTime = parseFloat(e.target.value);
+        settings.waitTime = clampSetting(e.target.value, 1, 10, DEFAULT_SETTINGS.waitTime);
+        e.target.value = settings.waitTime;
         saveSettings();
     });
 
     selectionTimeInput.addEventListener('change', (e) => {
-        settings.selectionTime = parseFloat(e.target.value);
+        settings.selectionTime = clampSetting(e.target.value, 1, 10, DEFAULT_SETTINGS.selectionTime);
+        e.target.value = settings.selectionTime;
         saveSettings();
     });
 
     effectDurationInput.addEventListener('change', (e) => {
-        settings.effectDuration = parseFloat(e.target.value);
+        settings.effectDuration = clampSetting(
+            e.target.value,
+            MIN_EFFECT_DURATION,
+            MAX_EFFECT_DURATION,
+            DEFAULT_SETTINGS.effectDuration
+        );
+        e.target.value = settings.effectDuration;
         saveSettings();
     });
 
@@ -414,34 +465,79 @@ function createTouchIndicator(x, y, color, number) {
     indicator.className = 'touch-indicator';
     indicator.style.left = x + 'px';
     indicator.style.top = y + 'px';
-    indicator.style.backgroundColor = color;
-    indicator.style.color = getContrastColor(color);
-    
+    indicator.style.setProperty('--ball', color);
+    // Every bee faces its own way. One rotation drives the whole insect, so its
+    // wings, antennae and stripes can never disagree.
+    indicator.style.setProperty('--spin', Math.floor(secureRandom() * 360) + 'deg');
+
+    const bee = document.createElement('span');
+    bee.className = 'bee';
+
+    const antennaLeft = document.createElement('span');
+    antennaLeft.className = 'bee-antenna bee-antenna-l';
+    const antennaRight = document.createElement('span');
+    antennaRight.className = 'bee-antenna bee-antenna-r';
+
+    const body = document.createElement('span');
+    body.className = 'bee-body';
+
+    const wingLeft = document.createElement('span');
+    wingLeft.className = 'bee-wing bee-wing-l';
+    const wingRight = document.createElement('span');
+    wingRight.className = 'bee-wing bee-wing-r';
+
+    bee.append(antennaLeft, antennaRight, body, wingLeft, wingRight);
+
+    const label = document.createElement('span');
+    label.className = 'bee-label';
     if (settings.colorblindMode) {
-        indicator.textContent = number;
+        label.textContent = number;
     }
-    
+
+    indicator.append(bee, label);
     touchContainer.appendChild(indicator);
     return indicator;
 }
 
+/** The ball colour lives in a CSS custom property so the stripes, rim glow and
+ *  winner ripple can all derive from it. */
+function setBallColor(touchData, color) {
+    if (!touchData || !touchData.element || !color) return;
+    touchData.color = color;
+    touchData.element.style.setProperty('--ball', color);
+}
+
+/** Repaint every marker when the team mode is switched on or off. */
+function applyTeamModeColors(teamModeOn) {
+    teamAssignments.clear();
+    let index = 0;
+    activeTouches.forEach((touchData) => {
+        setBallColor(touchData, teamModeOn ? NEUTRAL_COLOR : getColorForTouch(index++));
+        updateTouchIndicatorText(touchData);
+    });
+    updateInstructionText();
+    updateManualModeText();
+}
+
 function updateTouchIndicatorText(touchData) {
     if (!touchData || !touchData.element) return;
+    const label = touchData.element.querySelector('.bee-label');
+    if (!label) return;
 
     // When colorblind numbering is off, make sure no leftover text remains.
     if (!settings.colorblindMode) {
-        touchData.element.textContent = '';
+        label.textContent = '';
         return;
     }
-    
+
+    label.textContent = touchData.number;
+
     const isTeamMode = settings.twoTeams || settings.threeTeams;
-    
     if (isTeamMode && teamAssignments.has(touchData.id)) {
-        const team = teamAssignments.get(touchData.id);
-        // Show user number on top, team number below
-        touchData.element.innerHTML = `<div style="display: flex; flex-direction: column; align-items: center; line-height: 1.2;"><div style="font-size: 1.3em; font-weight: bold;">${touchData.number}</div><div style="font-size: 0.7em; margin-top: 4px; opacity: 0.9;">Team ${team}</div></div>`;
-    } else {
-        touchData.element.textContent = touchData.number;
+        const team = document.createElement('span');
+        team.className = 'bee-team';
+        team.textContent = 'Team ' + teamAssignments.get(touchData.id);
+        label.appendChild(team);
     }
 }
 
@@ -460,7 +556,7 @@ function getColorForTouch(index, touchId = null) {
     if (settings.twoTeams || settings.threeTeams) {
         // During waiting/countdown phase, show neutral gray for everyone
         if (gamePhase === 'waiting' || gamePhase === 'countdown') {
-            return 'hsl(0, 0%, 70%)'; // Gray color
+            return NEUTRAL_COLOR;
         }
         // After selection starts, return team color if assigned
         if (touchId !== null && teamAssignments.has(touchId)) {
@@ -498,38 +594,29 @@ function generateGrayscaleColor() {
     return `hsl(0, 0%, ${lightness}%)`;
 }
 
-function getContrastColor(hslColor) {
-    // Extract lightness from HSL (tolerant of decimals and spacing)
-    const match = hslColor.match(/hsl\(\s*[\d.]+\s*,\s*[\d.]+%\s*,\s*([\d.]+)%/i);
-    if (match) {
-        const lightness = parseFloat(match[1]);
-        return lightness > 60 ? '#000' : '#fff';
-    }
-    return '#fff';
-}
-
 function updateInstructionText() {
     if (activeTouches.size === 0) {
         instructionText.textContent = 'Place your fingers on the screen';
         instructionText.classList.remove('hidden');
     } else if (gamePhase === 'waiting') {
+        const bees = `${activeTouches.size} bee${activeTouches.size > 1 ? 's' : ''}`;
         if (settings.twoTeams) {
-            instructionText.textContent = `${activeTouches.size} player${activeTouches.size > 1 ? 's' : ''} ready (teams will be assigned)`;
+            instructionText.textContent = `${bees} on the hive (teams will be assigned)`;
         } else if (settings.threeTeams) {
-            instructionText.textContent = `${activeTouches.size} player${activeTouches.size > 1 ? 's' : ''} ready (3 teams will be assigned)`;
+            instructionText.textContent = `${bees} on the hive (3 teams will be assigned)`;
         } else {
-            instructionText.textContent = `${activeTouches.size} player${activeTouches.size > 1 ? 's' : ''} ready...`;
+            instructionText.textContent = `${bees} on the hive\u2026`;
         }
     } else if (gamePhase === 'countdown') {
         if (settings.twoTeams || settings.threeTeams) {
-            instructionText.textContent = 'Get ready...';
+            instructionText.textContent = 'Get ready\u2026';
             instructionText.classList.remove('hidden');
         } else {
             instructionText.classList.add('hidden');
         }
     } else if (gamePhase === 'selecting') {
         if (settings.twoTeams || settings.threeTeams) {
-            instructionText.textContent = 'Assigning teams...';
+            instructionText.textContent = 'Assigning teams\u2026';
             instructionText.classList.remove('hidden');
         } else {
             instructionText.classList.add('hidden');
@@ -539,16 +626,27 @@ function updateInstructionText() {
             const winningTeam = teamAssignments.get(selectedWinner.id);
             instructionText.textContent = `Team ${winningTeam} wins!`;
         } else {
-            instructionText.textContent = 'Winner selected!';
+            instructionText.textContent = winnerLine || 'This bee goes first!';
         }
         instructionText.classList.remove('hidden');
     }
+
+    updateChrome();
+}
+
+/** Fade the wordmark out while a round is running so nothing competes with the
+ *  board, and in manual mode, which has a heading of its own. */
+function updateChrome() {
+    if (!brand) return;
+    const busy = settings.manualMode || gamePhase !== 'waiting' || activeTouches.size > 0;
+    brand.classList.toggle('dimmed', busy);
 }
 
 function startCountdownIfNeeded() {
     if (gamePhase === 'waiting' && activeTouches.size >= 2) {
         gamePhase = 'countdown';
         updateInstructionText();
+        announce(`Counting down with ${activeTouches.size} bees.`);
         
         // Start countdown display
         countdownStartTime = Date.now();
@@ -574,21 +672,22 @@ function updateCountdownDisplay() {
     const remaining = Math.max(0, settings.waitTime * 1000 - elapsed);
     const secondsLeft = Math.ceil(remaining / 1000);
     
-    countdownDisplay.textContent = secondsLeft;
-    countdownDisplay.classList.add('visible');
-    
-    if (remaining > 0 && !countdownInterval) {
-        countdownInterval = setInterval(() => {
-            updateCountdownDisplay();
-        }, 100);
-    }
-    
     if (remaining <= 0) {
         countdownDisplay.classList.remove('visible');
         if (countdownInterval) {
             clearInterval(countdownInterval);
             countdownInterval = null;
         }
+        return;
+    }
+    
+    countdownDisplay.textContent = secondsLeft;
+    countdownDisplay.classList.add('visible');
+    
+    if (!countdownInterval) {
+        countdownInterval = setInterval(() => {
+            updateCountdownDisplay();
+        }, 100);
     }
 }
 
@@ -606,65 +705,111 @@ function startSelection() {
     gamePhase = 'selecting';
     updateInstructionText();
     
+    const isTeamMode = settings.twoTeams || settings.threeTeams;
+    
     // Assign teams now if in two teams or three teams mode
-    if (settings.twoTeams || settings.threeTeams) {
-        const numTeams = settings.threeTeams ? 3 : 2;
-        assignTeamsRandomly(numTeams);
+    if (isTeamMode) {
+        assignTeamsRandomly(settings.threeTeams ? 3 : 2);
     }
     
-    // Animate colors during selection
+    // Decide where every bee ends up first, then glide there. The old version
+    // re-rolled a random colour on every frame, which strobed and then snapped
+    // to a final colour.
+    let index = 0;
+    activeTouches.forEach((touchData) => {
+        touchData.finalColor = isTeamMode
+            ? teamColorFor(touchData)
+            : getColorForTouch(index++, touchData.id);
+        touchData.cycle = buildColorCycle(touchData.finalColor);
+    });
+    
     const startTime = Date.now();
     const duration = settings.selectionTime * 1000;
+    let finished = false;
     
-    const animateColors = () => {
-        if (gamePhase !== 'selecting') return;
+    const finish = () => {
+        if (finished || gamePhase !== 'selecting') return;
+        finished = true;
+        clearTimeout(selectionTimer);
+        selectionTimer = null;
         
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / duration, 1);
+        // Land exactly on the colour we committed to, so there is no jump.
+        activeTouches.forEach((touchData) => {
+            setBallColor(touchData, touchData.finalColor);
+        });
         
-        if (settings.twoTeams || settings.threeTeams) {
-            // In team modes, show team colors immediately (no animation needed)
-            activeTouches.forEach((touchData) => {
-                const team = teamAssignments.get(touchData.id);
-                let newColor;
-                if (team === 1) {
-                    newColor = teamColors.team1;
-                } else if (team === 2) {
-                    newColor = teamColors.team2;
-                } else if (team === 3) {
-                    newColor = teamColors.team3;
-                }
-                touchData.color = newColor;
-                touchData.element.style.backgroundColor = newColor;
-                touchData.element.style.color = getContrastColor(newColor);
-                
-                // Don't show team numbers yet - wait until showTeamAssignments()
-            });
-            
-            if (progress >= 1) {
-                // In team modes, just show the teams - no winner selection
-                showTeamAssignments();
-            } else {
-                requestAnimationFrame(animateColors);
-            }
+        if (isTeamMode) {
+            showTeamAssignments();
         } else {
-            // Normal mode: Change colors randomly during selection
-            activeTouches.forEach((touchData) => {
-                const newColor = generateRandomColor();
-                touchData.color = newColor;
-                touchData.element.style.backgroundColor = newColor;
-                touchData.element.style.color = getContrastColor(newColor);
-            });
-            
-            if (progress < 1) {
-                requestAnimationFrame(animateColors);
-            } else {
-                selectWinner();
-            }
+            selectWinner();
         }
     };
     
+    const animateColors = () => {
+        if (finished || gamePhase !== 'selecting') return;
+        
+        const progress = Math.min((Date.now() - startTime) / duration, 1);
+        // Ease out so the hues sweep quickly, then coast to a stop.
+        const eased = 1 - Math.pow(1 - progress, 3);
+        
+        if (progress < 1) {
+            activeTouches.forEach((touchData) => {
+                setBallColor(touchData, colorAt(touchData.cycle, eased));
+            });
+            requestAnimationFrame(animateColors);
+            return;
+        }
+        
+        finish();
+    };
+    
+    // requestAnimationFrame is paused while the page is hidden. Without this
+    // timer, backgrounding the tab mid-selection would leave the round stuck
+    // forever instead of resolving.
+    clearTimeout(selectionTimer);
+    selectionTimer = setTimeout(finish, duration + 150);
     animateColors();
+}
+
+function teamColorFor(touchData) {
+    const team = teamAssignments.get(touchData.id);
+    if (team === 1) return teamColors.team1;
+    if (team === 2) return teamColors.team2;
+    if (team === 3) return teamColors.team3;
+    return touchData.color;
+}
+
+/**
+ * A smooth path from a random starting colour to `finalColor`: a few whole
+ * turns around the colour wheel plus whatever is needed to land on the target
+ * hue, so the sweep always ends exactly on it.
+ */
+function buildColorCycle(finalColor) {
+    const target = parseHsl(finalColor) || { h: 0, s: 0, l: 70 };
+    const fromHue = Math.floor(secureRandom() * 360);
+    const turns = 2 + Math.floor(secureRandom() * 3);
+    return {
+        fromHue,
+        sweep: turns * 360 + ((target.h - fromHue) % 360 + 360) % 360,
+        fromLight: 55 + Math.floor(secureRandom() * 25),
+        toLight: target.l,
+        saturation: target.s
+    };
+}
+
+function colorAt(cycle, eased) {
+    if (!cycle) return NEUTRAL_COLOR;
+    const hue = (cycle.fromHue + cycle.sweep * eased) % 360;
+    const light = cycle.fromLight + (cycle.toLight - cycle.fromLight) * eased;
+    return `hsl(${hue.toFixed(1)}, ${cycle.saturation}%, ${light.toFixed(1)}%)`;
+}
+
+function parseHsl(color) {
+    const match = String(color).match(
+        /hsl\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%/i
+    );
+    if (!match) return null;
+    return { h: parseFloat(match[1]), s: parseFloat(match[2]), l: parseFloat(match[3]) };
 }
 
 function selectWinner() {
@@ -674,6 +819,7 @@ function selectWinner() {
     }
 
     gamePhase = 'winner';
+    winnerLine = pickWinnerLine();
     
     // Cryptographically secure random selection
     const touchArray = Array.from(activeTouches.values());
@@ -682,18 +828,14 @@ function selectWinner() {
     
     // Keep all fingers but dim non-winners
     activeTouches.forEach((touchData) => {
-        if (touchData !== selectedWinner) {
-            touchData.element.style.opacity = '0.3';
-            touchData.element.style.transform = 'translate(-50%, -50%) scale(0.9)';
-        } else {
-            // Highlight winner
-            touchData.element.classList.add('winner');
-            touchData.element.style.opacity = '1';
-        }
+        touchData.element.classList.toggle('winner', touchData === selectedWinner);
+        touchData.element.classList.toggle('dimmed', touchData !== selectedWinner);
     });
     
     updateInstructionText();
     updateTestModeButton();
+    announce(`${winnerLine} Bee ${selectedWinner.number} goes first.`);
+    buzz([40, 60, 40, 60, 160]);
     
     // Show double tap prompt
     doubleTapPrompt.classList.add('visible');
@@ -726,8 +868,11 @@ function showTeamAssignments() {
         teamStrings.push(`Team ${i}: ${teamCounts[i]}`);
     }
     
-    instructionText.textContent = teamStrings.join(' | ');
+    const teamLine = pickTeamLine();
+    instructionText.textContent = `${teamLine} \u00b7 ${teamStrings.join(' | ')}`;
     instructionText.classList.remove('hidden');
+    announce(`${teamLine}. ${teamStrings.join(', ')}.`);
+    buzz([40, 60, 40, 60, 160]);
     
     // Now update all touch indicators to show team numbers (if colorblind mode)
     activeTouches.forEach((touchData) => {
@@ -756,6 +901,8 @@ function resetGame() {
     clearTimeout(countdownTimer);
     clearTimeout(tapTimeout);
     clearTimeout(effectTimer);
+    clearTimeout(selectionTimer);
+    selectionTimer = null;
     if (countdownInterval) {
         clearInterval(countdownInterval);
         countdownInterval = null;
@@ -766,9 +913,11 @@ function resetGame() {
     touchContainer.innerHTML = '';
     testFingerIds = [];
     selectedWinner = null;
+    winnerLine = '';
     gamePhase = 'waiting';
     colorPool = [];
     teamAssignments.clear();
+    teamColors = { team1: null, team2: null, team3: null };
     
     // Hide double tap prompt
     doubleTapPrompt.classList.remove('visible');
@@ -778,6 +927,7 @@ function resetGame() {
     
     updateInstructionText();
     updateTestModeButton();
+    announce('Board cleared. Place your fingers on the screen.');
 }
 
 function handleDoubleTap() {
@@ -815,11 +965,9 @@ function handleDoubleClick(e) {
 }
 
 function applyBlackAndWhiteMode() {
-    if (settings.blackAndWhite) {
-        document.body.style.filter = 'grayscale(100%)';
-    } else {
-        document.body.style.filter = 'none';
-    }
+    // The grayscale filter goes on <html>: the page background propagates to the
+    // canvas, which a filter on <body> would never touch.
+    document.documentElement.classList.toggle('bw', settings.blackAndWhite);
 }
 
 // Two teams mode functions
@@ -883,11 +1031,12 @@ function initializeTeamColors(numTeams = 2) {
 
 function colorsAreSimilar(color1, color2) {
     // Extract hue from HSL colors
-    const hue1 = parseInt(color1.match(/hsl\((\d+)/)[1]);
-    const hue2 = parseInt(color2.match(/hsl\((\d+)/)[1]);
+    const hue1 = color1 && color1.match(/hsl\(\s*([\d.]+)/);
+    const hue2 = color2 && color2.match(/hsl\(\s*([\d.]+)/);
+    if (!hue1 || !hue2) return false;
     
     // Check if hues are too similar (within 60 degrees)
-    const hueDiff = Math.abs(hue1 - hue2);
+    const hueDiff = Math.abs(parseFloat(hue1[1]) - parseFloat(hue2[1]));
     return hueDiff < 60 || hueDiff > 300;
 }
 
@@ -930,7 +1079,7 @@ function addTestFinger() {
     };
     
     touchData.element.classList.add('test-finger');
-    touchData.element.title = 'Test finger';
+    touchData.element.title = 'Test bee';
     activeTouches.set(testId, touchData);
     testFingerIds.push(testId);
     
@@ -940,40 +1089,51 @@ function addTestFinger() {
     updateTestModeButton();
 }
 
+/** Current marker diameter in CSS pixels (the CSS custom property is responsive). */
+function getBallSize() {
+    const value = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--ball-size')
+    );
+    return Number.isFinite(value) && value > 0 ? value : 120;
+}
+
 function findNonOverlappingPosition() {
-    const minDistance = 150; // Minimum distance between touches
-    const margin = 100; // Margin from screen edges
-    let attempts = 0;
-    const maxAttempts = 50;
-    
-    while (attempts < maxAttempts) {
-        const x = margin + Math.random() * (window.innerWidth - 2 * margin);
-        const y = margin + Math.random() * (window.innerHeight - 2 * margin);
-        
-        // Check distance from all existing touches
-        let tooClose = false;
-        for (const [id, touchData] of activeTouches) {
-            const dx = x - touchData.x;
-            const dy = y - touchData.y;
-            const distance = Math.sqrt(dx * dx + dy * dy);
-            
-            if (distance < minDistance) {
-                tooClose = true;
-                break;
+    // Everything scales with the marker size: fixed pixel margins left almost no
+    // usable area on a phone, so test bees piled up in one corner.
+    const ballSize = getBallSize();
+    // 0.8 rather than 0.5: once a bee is rotated its antennae and wings reach
+    // about 0.76 of the marker size from the centre, and a clipped bee at the
+    // screen edge looks broken.
+    const margin = ballSize * 0.8;
+    const maxX = Math.max(margin + 1, window.innerWidth - margin);
+    // Start below the status pill so test bees never cover it. Real fingers can
+    // of course land anywhere.
+    const pill = instructionText.getBoundingClientRect();
+    const top = Math.min(
+        Math.max(margin, pill.bottom + margin),
+        Math.max(margin, window.innerHeight * 0.5)
+    );
+    const maxY = Math.max(top + 1, window.innerHeight - margin);
+
+    // Relax the spacing requirement rather than giving up on a crowded screen.
+    for (let spacing = ballSize * 1.3; spacing > ballSize * 0.5; spacing *= 0.8) {
+        for (let attempt = 0; attempt < 40; attempt++) {
+            const x = margin + Math.random() * (maxX - margin);
+            const y = top + Math.random() * (maxY - top);
+            let tooClose = false;
+            for (const touchData of activeTouches.values()) {
+                if (Math.hypot(x - touchData.x, y - touchData.y) < spacing) {
+                    tooClose = true;
+                    break;
+                }
             }
+            if (!tooClose) return { x, y };
         }
-        
-        if (!tooClose) {
-            return { x, y };
-        }
-        
-        attempts++;
     }
-    
-    // Fallback: just use a random position if we can't find a good spot
+
     return {
-        x: margin + Math.random() * (window.innerWidth - 2 * margin),
-        y: margin + Math.random() * (window.innerHeight - 2 * margin)
+        x: margin + Math.random() * (maxX - margin),
+        y: top + Math.random() * (maxY - top)
     };
 }
 
@@ -1100,6 +1260,7 @@ function updateModeDisplay() {
         resultDisplay.classList.remove('active');
     }
     updateTestModeButton();
+    updateChrome();
 }
 
 function updateManualModeText() {
@@ -1118,13 +1279,8 @@ function updateManualModeText() {
 }
 
 function updateTestModeButton() {
-    if (settings.manualMode) {
-        testModeBtn.disabled = true;
-        testModeBtn.textContent = 'Add Test Finger';
-    } else {
-        testModeBtn.disabled = false;
-        testModeBtn.textContent = 'Add Test Finger';
-    }
+    testModeBtn.disabled = settings.manualMode;
+    testModeBtn.textContent = 'Add Test Bee';
 }
 
 function addParticipant() {
@@ -1157,7 +1313,7 @@ function removeParticipant(id) {
 
 function updateParticipantsList() {
     if (participants.length === 0) {
-        participantsList.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.4); padding: 20px;">No participants added yet</p>';
+        participantsList.innerHTML = '<p class="participants-empty">No participants added yet</p>';
         randomizeBtn.disabled = true;
         resultDisplay.classList.remove('active');
     } else {
@@ -1213,8 +1369,8 @@ function randomizeParticipants() {
             const teamMembers = teams[i];
             
             teamsHtml += `
-                <div class="team-group" style="border-left: 4px solid ${teamColor}; margin-bottom: 20px; padding-left: 15px;">
-                    <h4 style="color: ${teamColor}; margin: 10px 0;">Team ${i} (${teamMembers.length})</h4>
+                <div class="team-group" style="border-left-color: ${teamColor};">
+                    <h4 style="color: ${teamColor};">Team ${i} (${teamMembers.length})</h4>
                     <ul class="result-order">
                         ${teamMembers.map(p => `
                             <li class="result-item">

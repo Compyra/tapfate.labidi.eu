@@ -1,213 +1,93 @@
-# BeeFirst — Rebrand TODO (TapFate → BeeFirst)
+# BeeFirst — website TODO
 
-> **Mission:** Rebrand the app from *TapFate* to **BeeFirst** — same gameplay,
-> new identity. The balls become little bees: spheres with bee-stripe receive
-> lines and tiny wings. The logo incorporates the same bee-ball motif.
+> **The TapFate → BeeFirst rebrand is done.** The full change log, including
+> every bug found and fixed, lives in the app repo:
+> `../tapfate-apk/todo2.md`.
 >
-> Parallel tracks:
-> - **App & assets** — code, icons, logos, copy
-> - **Domain & hosting** — new URL, CNAME
-> - **GitHub** — rename/fork repository
-> - **Google Play Store** — TWA package, store listing
->
-> See also: `ToDoPlayStore.md` for full Play Store content checklist.
+> The domain is deliberately still `tapfate.labidi.eu`; the rename is planned.
 
 ---
 
-## 🐝 Brand Identity
+## ✅ Done
 
-- [ ] **Choose final brand palette.** Suggested: amber/gold (#F5A623), black
-      (#1A1A1A), white; accent yellow (#FFD700). Keep dark background.
-- [ ] **Design the BeeFirst bee-ball icon.** A circle with:
-      - Horizontal amber & black stripes (the "receive lines")
-      - Two small translucent wings on the sides
-      - Optional tiny antennae at top
-  Export as SVG (scalable, used everywhere).
-- [ ] **Create icon size exports from SVG:**
-  - `favicon.svg` (replace existing)
-  - `icon-192.png` (PWA manifest)
-  - `icon-512.png` (PWA manifest + Play Store)
-  - `icon-512-maskable.png` (Play Store / adaptive icon)
-  - `apple-touch-icon.png` (180×180, for iOS)
-- [ ] **Design the BeeFirst logo lockup:** bee-ball + wordmark "BeeFirst" in a
-      rounded, friendly font (e.g. Nunito, Poppins). Export SVG + PNG.
-- [ ] **Write the tagline.** Suggestion: *"Buzz in — let the hive decide who
-      goes first."* or *"Who goes first? Let the bees decide."*
+### Brand
+- [x] Bee-ball mark designed in `favicon.svg` — striped amber sphere with wings
+      and antennae. Single source of truth for every other image.
+- [x] Palette: hive black `#0D0B07`, surface `#1A1710`, amber `#F5A623`,
+      honey `#FFD200`, wing `#BFE9FF`.
+- [x] Icon exports via `tools/build-brand-assets.py`: `icons/icon-192.png`,
+      `icon-512.png`, `icon-512-maskable.png`, `apple-touch-icon.png`,
+      `og-image.png` (1200×630).
+- [x] Tagline: *"Who goes first? Let the bees decide."*
 
----
+### App / code
+- [x] `index.html` — title, meta, apple title, description, brand lockup,
+      canonical + Open Graph + Twitter tags.
+- [x] `manifest.webmanifest` — name, short_name, description, id, colours,
+      PNG + maskable icons, `display_override`.
+- [x] `style.css` — full BeeFirst theme, honeycomb background, bee-ball markers.
+- [x] `script.js` — bee-ball markers, haptic buzz, live-region announcements,
+      settings key migrated to `beefirstSettings` (old preferences preserved).
+- [x] `404.html`, `privacy/`, `README.md` rebranded.
 
-## 💻 App / Code Changes
+### Visual
+- [x] Player markers are bee-balls: player colour + stripes + flapping wings +
+      sphere highlight; the winner gets a gold rim, ripple and crown-star.
+- [x] Wing-flap keyframes; the winner's wings speed up.
+- [x] Discreet BeeFirst wordmark that fades out once a round starts.
+- [x] Status line moved out of the centre, where markers used to cover it.
 
-- [ ] **`index.html`** — update all occurrences of "TapFate":
-  - `<title>` → `BeeFirst — Random First Player & Team Picker`
-  - `<meta name="apple-mobile-web-app-title">` → `BeeFirst`
-  - `<meta name="description">` → updated tagline copy
-  - Open Graph / Twitter card tags (if added)
-  - Any visible UI text referencing "TapFate"
-- [ ] **`manifest.webmanifest`** — update:
-  - `"name"` → `"BeeFirst — Random First Player & Team Picker"`
-  - `"short_name"` → `"BeeFirst"`
-  - `"description"` → updated copy
-  - `"start_url"` / `"scope"` → update if domain changes
-  - `"icons"` → add PNG entries (192, 512, 512-maskable)
-  - `"background_color"` / `"theme_color"` → amber or black (TBD)
-- [ ] **`favicon.svg`** — replace with BeeFirst bee-ball SVG.
-- [ ] **`style.css`** — update any hard-coded "TapFate" strings or brand colour
-      variables to BeeFirst palette.
-- [ ] **`script.js`** — search for any "TapFate" strings/comments; update.
-- [ ] **`README.md`** — rewrite for BeeFirst.
-- [ ] **`CNAME`** — update to new domain (see Domain section).
-- [ ] **`404.html`** — update branding if it references TapFate.
-- [ ] **`privacy/`** — update app name in privacy policy page.
-
----
-
-## 🖼️ Visual / UI Changes
-
-- [ ] **Replace the three plain coloured circles** in the SVG icon / splash with
-      bee-ball variants (stripes + wings).
-- [ ] **Winner ball animation** — optionally add a tiny wing-flap or antenna
-      wiggle to the winner ball using CSS keyframes.
-- [ ] **Splash / loading screen** — add BeeFirst logo lockup.
-- [ ] **Settings panel header** — replace any TapFate wordmark.
-
----
-
-## 🌐 Domain & Hosting
-
-- [ ] **Register new domain.** Options:
-  - `beefirst.app` (preferred — clean `.app` TLD)
-  - `beefirst.eu` / `beefirst.labidi.eu` (subdomain fallback)
-- [ ] **Update `CNAME`** in the repo to the new domain.
-- [ ] **Update GitHub Pages** deployment settings to the new domain.
-- [ ] **Set up redirect** from `tapfate.labidi.eu` → new domain (HTTP 301) for
-      existing users / search engines.
-- [ ] **Update canonical URL** in `index.html` meta tags.
-- [ ] **Update `sitemap.xml`** (if created) with new URLs.
-
----
-
-## 🐙 GitHub Repository
-
-- [ ] **Rename the repository** from `tapfate.labidi.eu` to `beefirst.app`
-      (or `beefirst`) via GitHub Settings → General → Repository name.
-  - GitHub auto-redirects old URLs, but update local remotes.
-- [ ] **Update repository description** on GitHub to "BeeFirst — Random First
-      Player & Team Picker".
-- [ ] **Update repository topics/tags:** remove `tapfate`, add `beefirst`,
-      `who-goes-first`, `party-game`, `pwa`, `twa`.
-- [ ] **Update `README.md`** with new name, domain, Play Store link (once live).
-- [ ] **Archive / close any open issues** that reference TapFate-specific naming
-      and re-open under BeeFirst framing if still relevant.
-- [ ] **Update local git remote** after rename:
-  ```
-  git remote set-url origin https://github.com/Compyra/beefirst.app.git
-  ```
-
----
-
-## 📦 Google Play Store (TWA / Bubblewrap)
-
-> Full Play Store content (descriptions, screenshots, feature graphic, etc.)
-> is tracked in **`ToDoPlayStore.md`**.
-
-- [ ] **Generate TWA with Bubblewrap** using new package id
-      `app.beefirst` (or `eu.labidi.beefirst` as fallback).
-- [ ] **Update `assetlinks.json`** — re-generate Digital Asset Links for new
-      package id and signing key.
-- [ ] **Build & sign the APK / AAB** with the BeeFirst identity.
-- [ ] **Create Google Play Developer account** (if not already done).
-- [ ] **Create new Play Store listing** for BeeFirst.
-- [ ] **Complete all Play Store metadata** — see `ToDoPlayStore.md`.
-- [ ] **Submit for review.**
-
----
-
-## ✅ Original Pre-Production TODOs (carry-forward)
-
-- [ ] **Service worker** for offline play + Android install prompt.
-- [ ] **SEO pass:** Open Graph / Twitter cards, `og:image`, canonical URL,
+### Carried-over pre-production items
+- [x] **Service worker** (`sw.js`) — offline play and the Android install prompt.
+      Network-first shell, cache-first assets.
+- [x] **SEO pass** — Open Graph / Twitter cards, `og:image`, canonical,
       `robots.txt`, `sitemap.xml`.
-- [ ] **Cross-device test matrix:** iOS Safari, Android Chrome, iPad, desktop
-      Chrome/Firefox/Edge/Safari; verify multi-touch on real hardware.
-- [ ] **Legal/analytics (optional):** update privacy note to reference BeeFirst;
-      optional privacy-friendly analytics.
+- [x] **Raster icons** for stores and legacy browsers, including 512 maskable.
+- [x] **Accessibility** — `<h1>`, `aria-live` status region, `aria-expanded` on
+      the menu, focus-visible outlines, `prefers-reduced-motion`.
+- [x] Privacy note published at `/privacy/` and linked from the settings panel.
 
 ---
 
-## 💡 Future Feature Ideas (nice-to-have)
+## 🔜 Remaining
 
-- Sound + haptic (`navigator.vibrate`) feedback — bee buzz on winner selection.
-- Winner glow uses the picked colour instead of white.
-- "Reverse" mode (pick who goes *last*), or pick an ordered turn sequence.
-- Configurable number of teams (4+).
-- Live region (`aria-live`) on the instruction/countdown for screen readers.
+### Domain & hosting
+- [ ] Register the BeeFirst domain (`beefirst.app` preferred).
+- [ ] Update `CNAME` and the GitHub Pages custom domain.
+- [ ] Update canonical / OG / Twitter / JSON-LD URLs, `robots.txt`, `sitemap.xml`.
+- [ ] Keep `tapfate.labidi.eu` alive with a 301 — installed PWAs and the Android
+      app both still point at it.
+- [ ] Serve `/.well-known/assetlinks.json` from **both** hosts, and update
+      `BASE_URL` / `BASE_HOST` plus the deep-link host in the app repo.
 
----
+### GitHub
+- [ ] Rename the repository to `beefirst` (GitHub redirects old URLs; update
+      local remotes afterwards).
+- [ ] Update the repository description and topics (drop `tapfate`, add
+      `beefirst`, `who-goes-first`, `party-game`, `pwa`).
 
-# Random First Player — Production Review & TODO
-
-Review date: 2026-07-18
-Reviewer: front-end pass before production deployment as a subdomain of **labidi.eu**.
-
-Overall verdict: the app is solid and now production-ready for the web. Several
-real bugs were fixed, cross-browser/mobile robustness was improved, and one
-dead setting was wired up. A short list of pre-launch and future items remains
-below (mostly store-packaging assets and nice-to-haves).
-
----
-
-## 🔜 Before / after production (recommended)
-
-- [ ] **Raster icons for stores & legacy browsers.** Export PNGs from
-      `favicon.svg`: `192×192`, `512×512`, and a **512×512 maskable** icon, then
-      add them to the manifest. Google Play (TWA/Bubblewrap) requires a 512 PNG.
-- [ ] **Service worker** for offline play + Android install prompt (the game is
-      fully static, so a tiny cache-first SW is enough).
-- [ ] **Deploy under the subdomain** (e.g. `tapfate.labidi.eu`) and set a
-      `CNAME`. All asset paths are relative, so it will work in a subfolder too.
-- [ ] **SEO pass (planned):** Open Graph / Twitter cards, `og:image`,
-      canonical URL, `robots.txt`, `sitemap.xml`. (Intentionally deferred.)
-- [ ] **Legal/analytics (optional):** privacy note (no data leaves the device —
-      good selling point), optional privacy-friendly analytics.
-- [ ] **Cross-device test matrix:** iOS Safari, Android Chrome, iPad, desktop
-      Chrome/Firefox/Edge/Safari; verify multi-touch on real hardware.
-
-## 💡 Future feature ideas (nice-to-have)
-
-- Sound + haptic (`navigator.vibrate`) feedback on winner selection.
-- Winner glow uses the picked colour instead of white.
-- “Reverse” mode (pick who goes *last*), or pick an ordered turn sequence for
-  the touch game (already exists in manual mode).
-- Configurable number of teams (4+).
-- Optional on-screen hint that the round auto-clears, or a toggle to disable it.
-- Live region (`aria-live`) on the instruction/countdown for screen readers.
+### Testing
+- [ ] Cross-device matrix: iOS Safari, Android Chrome, iPad, desktop
+      Chrome/Firefox/Edge/Safari. Verify multi-touch on real hardware.
 
 ---
 
-## 🏷️ Name suggestion
+## 💡 Future ideas
 
-**Recommended: “TapFate”** — already wired in as the working title/manifest name.
-Fingers tap the screen, fate decides. It is short, brandable, memorable, easy to
-say aloud at a game night, and reads well as an app icon label.
+- Bee-buzz sound to accompany the haptic.
+- Winner glow uses the picked colour instead of gold.
+- "Reverse" mode — pick who goes *last*.
+- Configurable team count (4+).
+- Optional on-screen hint that the round auto-clears.
 
-- Domain: **tapfate.labidi.eu**
-- Play Store package id: **eu.labidi.tapfate**
-- Store tagline: *“Fingers down — let fate pick who goes first.”*
+---
 
-Strong alternatives (in case of trademark/availability issues):
+## 🛠️ Maintenance notes
 
-| Name | Vibe | Subdomain |
-|------|------|-----------|
-| **GoFirst** | plain, descriptive, SEO-friendly | gofirst.labidi.eu |
-| **FingerFate** | playful, descriptive | fingerfate.labidi.eu |
-| **FirstTouch** | clean, premium feel | firsttouch.labidi.eu |
-| **WhoStarts** | literally the question people ask | whostarts.labidi.eu |
-| **TapToGo** | snappy, action-y | taptogo.labidi.eu |
-
-If you prefer a purely descriptive store listing for discoverability, title it
-**“TapFate — Who Goes First? Random Picker”** so the keywords are present while
-keeping the brand name.
-
-> Note: the working name is set in `index.html` (`<title>`, meta tags) and
-> `manifest.webmanifest`. If you pick a different name, update those two files.
+- After editing `style.css` or `script.js`, bump the `?v=` query in `index.html`
+  **and** the matching entries plus the `CACHE` name in `sw.js`. These files sit
+  behind Cloudflare in front of GitHub Pages, which caches assets far longer
+  than HTML; a mismatch ships new HTML with a stale stylesheet.
+- When testing locally after a change, unregister the service worker and clear
+  caches first, or the previous build keeps being served.
+- `.venv/` is git-ignored and only needed to regenerate images (`pillow`).
