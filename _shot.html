@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BeeFirst store-shot harness</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d0b07; overflow: hidden; }
+  #stage { position: absolute; top: 0; left: 0; overflow: hidden; }
+  #stage iframe { display: block; border: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<script>
+const params = new URLSearchParams(location.search);
+const mode = params.get('mode') || 'settings';
+const width = parseInt(params.get('w'), 10) || 400;
+const height = parseInt(params.get('h'), 10) || 640;
+
+localStorage.setItem('beefirstSettings', JSON.stringify({
+  blackAndWhite: false, colorblindMode: true, twoTeams: false, threeTeams: false,
+  manualMode: false, haptics: true, waitTime: 3, selectionTime: 3, effectDuration: 42
+}));
+
+const stage = document.createElement('div');
+stage.id = 'stage';
+stage.style.width = width + 'px';
+stage.style.height = height + 'px';
+
+const frame = document.createElement('iframe');
+frame.src = 'index.html';
+const open = () => {
+  const d = frame.contentWindow.document;
+  const panel = d.getElementById('settings-panel');
+  if (!panel) return;
+  panel.classList.add('active');
+  d.getElementById('burger-menu').classList.add('active');
+  d.getElementById('burger-menu').setAttribute('aria-expanded', 'true');
+};
+frame.addEventListener('load', () => { open(); setTimeout(open, 300); setTimeout(open, 1200); });
+
+stage.appendChild(frame);
+document.body.appendChild(stage);
+</script>
+</body>
+</html>

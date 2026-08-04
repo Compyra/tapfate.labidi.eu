@@ -3,6 +3,16 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
+      "package_name": "com.compyra.beefirst",
+      "sha256_cert_fingerprints": [
+        "46:E1:2E:AF:61:6E:2E:12:A4:D5:7A:95:FB:A8:91:39:D1:90:BD:D0:C9:F9:13:DA:EE:76:E6:B3:DA:7C:DF:1A"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
       "package_name": "com.compyra.tapfate",
       "sha256_cert_fingerprints": [
         "46:E1:2E:AF:61:6E:2E:12:A4:D5:7A:95:FB:A8:91:39:D1:90:BD:D0:C9:F9:13:DA:EE:76:E6:B3:DA:7C:DF:1A"
