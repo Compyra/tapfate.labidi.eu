@@ -7,14 +7,14 @@
  *
  * Bump CACHE whenever any precached asset changes.
  */
-const CACHE = 'beefirst-v3';
+const CACHE = 'beefirst-v4';
 
 const PRECACHE = [
   './',
   './index.html',
-  './style.css?v=3',
-  './script.js?v=3',
-  './winner-lines.js?v=3',
+  './style.css?v=4',
+  './script.js?v=4',
+  './winner-lines.js?v=4',
   './manifest.webmanifest',
   './favicon.svg',
   './icons/icon-192.png',

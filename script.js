@@ -424,14 +424,9 @@ function handleTouchEnd(e) {
 
     e.preventDefault();
     
-    // Don't remove fingers during winner/cooldown - they stay imprinted
+    // After the reveal the bees are the result display, imprinted until the
+    // round resets, so lifting a finger changes nothing there.
     if (gamePhase === 'winner' || gamePhase === 'cooldown') {
-        return;
-    }
-    
-    // Once the countdown has started, fingers are locked in and can't be
-    // removed (this is intentional so a lifted finger can still be picked).
-    if (gamePhase === 'countdown' || gamePhase === 'selecting') {
         return;
     }
     
@@ -451,13 +446,42 @@ function handleTouchEnd(e) {
         }
     }
 
-    // Only allow reset if all fingers removed during waiting phase
-    if (activeTouches.size === 0 && gamePhase === 'waiting') {
-        resetGame();
-    } else {
-        renumberTouches();
-        updateInstructionText();
+    settleAfterRelease();
+}
+
+/**
+ * A lifted finger takes its bee with it in every phase before the reveal.
+ * This settles whatever that removal leaves behind: a countdown that lost
+ * its quorum, a board holding only test bees, or an empty board.
+ */
+function settleAfterRelease() {
+    // A round needs two bees; dropping below that stops the countdown
+    if (gamePhase === 'countdown' && activeTouches.size < 2) {
+        cancelCountdown();
     }
+
+    // Test bees never lift, so alone they would sit on the board forever
+    if (gamePhase === 'waiting' && activeTouches.size > 0 &&
+        activeTouches.size === testFingerIds.length) {
+        resetGame();
+        return;
+    }
+
+    if (activeTouches.size === 0) {
+        resetGame();
+        return;
+    }
+
+    renumberTouches();
+    updateInstructionText();
+}
+
+function cancelCountdown() {
+    clearTimeout(countdownTimer);
+    countdownTimer = null;
+    gamePhase = 'waiting';
+    updateCountdownDisplay();
+    announce('Countdown stopped. Waiting for more bees.');
 }
 
 function createTouchIndicator(x, y, color, number) {
@@ -1215,13 +1239,9 @@ function handleMouseUp(e) {
     
     mouseDown = false;
     
-    // Don't remove fingers during winner/cooldown - they stay imprinted
+    // After the reveal the bees are the result display, imprinted until the
+    // round resets, so releasing the button changes nothing there.
     if (gamePhase === 'winner' || gamePhase === 'cooldown') {
-        return;
-    }
-    
-    // Once the countdown has started, the finger is locked in
-    if (gamePhase === 'countdown' || gamePhase === 'selecting') {
         return;
     }
     
@@ -1236,15 +1256,7 @@ function handleMouseUp(e) {
         }
     }
     
-    // Only allow reset if all fingers removed during waiting phase
-    if (activeTouches.size === 0 && gamePhase === 'waiting') {
-        resetGame();
-    } else if ((activeTouches.size === 1 && testFingerIds.length === 1) && gamePhase === 'waiting') {
-        resetGame();
-    } else {
-        renumberTouches();
-        updateInstructionText();
-    }
+    settleAfterRelease();
 }
 
 // Manual mode functions
