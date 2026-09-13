@@ -7,7 +7,7 @@
  *
  * Bump CACHE whenever any precached asset changes.
  */
-const CACHE = 'beefirst-v4';
+const CACHE = 'beefirst-v5';
 
 const PRECACHE = [
   './',

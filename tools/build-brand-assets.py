@@ -1,10 +1,11 @@
 """Generate every raster BeeFirst brand asset from one vector description.
 
-The bee-ball geometry here mirrors `favicon.svg` (512x512 design space) so the
-PNGs, the SVG favicon and the Android vector drawables all read as the same mark.
+The crowned-bee geometry here mirrors `favicon.svg` (512x512 design space) so
+the PNGs, the SVG favicon and the Android vector drawables all read as the
+same mark.
 
-    .venv\\Scripts\\python.exe tools\\build-brand-assets.py
-    .venv\\Scripts\\python.exe tools\\build-brand-assets.py --play-store ..\\tapfate-apk\\play-store\\graphics
+    ..\\tapfate.labidi.eu\\.venv\\Scripts\\python.exe tools\\build-brand-assets.py
+    ..\\tapfate.labidi.eu\\.venv\\Scripts\\python.exe tools\\build-brand-assets.py --play-store ..\\beefirst-apk\\play-store
 
 Everything is drawn 4x oversampled and downsampled with LANCZOS, because
 Pillow's primitives are not anti-aliased.
@@ -24,6 +25,7 @@ AMBER = (245, 166, 35)
 AMBER_LIGHT = (255, 215, 107)
 AMBER_DARK = (184, 118, 12)
 HONEY = (255, 210, 0)
+HONEY_LIGHT = (255, 229, 138)
 STRIPE = (20, 17, 11)
 WING = (191, 233, 255)
 TEXT = (253, 246, 230)
@@ -79,30 +81,34 @@ def _fit_font(text: str, max_width: int, start: int) -> ImageFont.FreeTypeFont:
 
 
 def draw_bee(canvas: Image.Image, cx: float, cy: float, radius: float) -> None:
-    """Draw the bee-ball centred on (cx, cy) with body radius `radius`.
+    """Draw the crowned bee centred on (cx, cy) with body radius `radius`.
 
-    Coordinates are in real canvas pixels; the caller supersamples.
+    Coordinates are in real canvas pixels; the caller supersamples. Offsets are
+    the favicon.svg geometry relative to its body centre (256, 300), so the
+    PNGs and the SVG favicon stay the same mark.
     """
-    k = radius / 116.0  # the design was authored with a 116px body radius
+    k = radius / 118.0  # the design was authored with a 118px body radius
     draw = ImageDraw.Draw(canvas)
+    blend = ImageDraw.Draw(canvas, "RGBA")
 
-    # Wings sit behind the body, angled up and out from the shoulders.
-    wing_w, wing_h = int(120 * k), int(58 * k)
-    for dx, angle in ((-112 * k, 34), (112 * k, -34)):
+    # Wings sit behind the body, swept up and out from the shoulders.
+    wing_w, wing_h = int(128 * k), int(76 * k)
+    for dx, angle in ((-114 * k, -24), (114 * k, 24)):
         wing = _wing(wing_w, wing_h, angle)
         canvas.alpha_composite(
             wing,
-            (int(cx + dx - wing.width / 2), int(cy - 96 * k - wing.height / 2)),
+            (int(cx + dx - wing.width / 2), int(cy - 108 * k - wing.height / 2)),
         )
 
-    # Antennae: a short taper plus a honey-coloured tip.
+    # Antennae: a short taper plus a honey-coloured tip, under the crown.
     pen = max(1, int(13 * k))
     for sign in (-1, 1):
         draw.line(
             [
-                (cx + sign * 34 * k, cy - 106 * k),
-                (cx + sign * 52 * k, cy - 142 * k),
-                (cx + sign * 70 * k, cy - 168 * k),
+                (cx + sign * 30 * k, cy - 104 * k),
+                (cx + sign * 52 * k, cy - 130 * k),
+                (cx + sign * 64 * k, cy - 148 * k),
+                (cx + sign * 74 * k, cy - 158 * k),
             ],
             fill=AMBER + (255,),
             width=pen,
@@ -110,8 +116,8 @@ def draw_bee(canvas: Image.Image, cx: float, cy: float, radius: float) -> None:
         )
         tip = 14 * k
         draw.ellipse(
-            [cx + sign * 70 * k - tip, cy - 168 * k - tip,
-             cx + sign * 70 * k + tip, cy - 168 * k + tip],
+            [cx + sign * 74 * k - tip, cy - 158 * k - tip,
+             cx + sign * 74 * k + tip, cy - 158 * k + tip],
             fill=HONEY + (255,),
         )
 
@@ -127,11 +133,11 @@ def draw_bee(canvas: Image.Image, cx: float, cy: float, radius: float) -> None:
     flat = Image.new("RGBA", canvas.size, AMBER + (255,))
     body = Image.alpha_composite(flat, body)
 
-    # Stripes, clipped to the body.
+    # Stripes on the lower half, clipped to the body, leaving the face clear.
     stripes = ImageDraw.Draw(body)
-    for top in (-83, -17, 49):
+    for top in (42, 90):
         stripes.rectangle(
-            [cx - radius, cy + top * k, cx + radius, cy + (top + 33) * k],
+            [cx - radius, cy + top * k, cx + radius, cy + (top + 30) * k],
             fill=STRIPE + (255,),
         )
 
@@ -140,18 +146,88 @@ def draw_bee(canvas: Image.Image, cx: float, cy: float, radius: float) -> None:
     # Specular highlight.
     gloss = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     ImageDraw.Draw(gloss).ellipse(
-        [cx - 78 * k, cy - 76 * k, cx - 10 * k, cy - 24 * k],
+        [cx - 84 * k, cy - 84 * k, cx - 24 * k, cy - 44 * k],
         fill=(255, 255, 255, 70),
     )
     gloss = gloss.filter(ImageFilter.GaussianBlur(radius=8 * k))
     canvas.alpha_composite(Image.composite(gloss, Image.new("RGBA", canvas.size), body_mask))
+
+    # Face: big glossy eyes, rosy cheeks and a smile.
+    for sign in (-1, 1):
+        eye = 17 * k
+        draw.ellipse(
+            [cx + sign * 42 * k - eye, cy - 28 * k - eye,
+             cx + sign * 42 * k + eye, cy - 28 * k + eye],
+            fill=STRIPE + (255,),
+        )
+        spark = 6 * k
+        spark_x = cx + sign * 42 * k - 6 * k
+        blend.ellipse(
+            [spark_x - spark, cy - 35 * k - spark,
+             spark_x + spark, cy - 35 * k + spark],
+            fill=(255, 255, 255, 230),
+        )
+        blend.ellipse(
+            [cx + sign * 68 * k - 15 * k, cy + 6 * k - 10 * k,
+             cx + sign * 68 * k + 15 * k, cy + 6 * k + 10 * k],
+            fill=(255, 143, 90, 115),
+        )
+
+    # Smile: a circular arc through (+-20, +4) peaking at (0, +13). Pillow
+    # thickens arcs inward from the bounding box, so push the box out by half
+    # the pen width to centre the band on the true radius.
+    smile_w = max(1, int(10 * k))
+    smile_r = 26.7 * k + smile_w / 2
+    smile_cy = cy - 13.7 * k
+    draw.arc(
+        [cx - smile_r, smile_cy - smile_r, cx + smile_r, smile_cy + smile_r],
+        start=41.5,
+        end=138.5,
+        fill=STRIPE + (255,),
+        width=smile_w,
+    )
+    cap = 5 * k
+    for sign in (-1, 1):
+        draw.ellipse(
+            [cx + sign * 20 * k - cap, cy + 4 * k - cap,
+             cx + sign * 20 * k + cap, cy + 4 * k + cap],
+            fill=STRIPE + (255,),
+        )
+
+    # The winner's crown: BeeFirst goes first.
+    crown = [
+        (cx - 46 * k, cy - 104 * k),
+        (cx - 40 * k, cy - 170 * k),
+        (cx - 16 * k, cy - 144 * k),
+        (cx, cy - 182 * k),
+        (cx + 16 * k, cy - 144 * k),
+        (cx + 40 * k, cy - 170 * k),
+        (cx + 46 * k, cy - 104 * k),
+    ]
+    draw.polygon(crown, fill=HONEY + (255,))
+    draw.line(
+        crown + [crown[0]],
+        fill=AMBER_DARK + (255,),
+        width=max(1, int(8 * k)),
+        joint="curve",
+    )
+    ball = 9 * k
+    for bx, by in ((-40, -172), (0, -184), (40, -172)):
+        draw.ellipse(
+            [cx + bx * k - ball, cy + by * k - ball,
+             cx + bx * k + ball, cy + by * k + ball],
+            fill=HONEY_LIGHT + (255,),
+        )
 
 
 def icon(size: int, *, radius_ratio: float | None, safe: float = 0.62) -> Image.Image:
     """Square app icon. `radius_ratio=None` gives full-bleed (maskable/iOS)."""
     n = size * SS
     canvas = _radial((n, n), HIVE_INNER, HIVE_OUTER)
-    draw_bee(canvas, n / 2, n * 0.5625, n * safe / 2 * 0.72)
+    # The art spans ~193 design units above the body centre (crown) and 118
+    # below, so centre the content and scale it into the safe circle.
+    unit = n * safe / 2 / 180.0
+    draw_bee(canvas, n / 2, n / 2 + 37.5 * unit, 118 * unit)
     if radius_ratio is not None:
         canvas.putalpha(_rounded_mask((n, n), int(n * radius_ratio)))
     return canvas.resize((size, size), Image.LANCZOS)
@@ -230,12 +306,12 @@ def main() -> None:
         out = os.path.abspath(args.play_store)
         os.makedirs(out, exist_ok=True)
         flatten(icon(512, radius_ratio=None)).save(
-            os.path.join(out, "app-icon-512.png"), optimize=True
+            os.path.join(out, "icon-512.png"), optimize=True
         )
         flatten(banner(1024, 500)).save(
             os.path.join(out, "feature-graphic-1024x500.png"), optimize=True
         )
-        written.append(f"{out}\\app-icon-512.png")
+        written.append(f"{out}\\icon-512.png")
         written.append(f"{out}\\feature-graphic-1024x500.png")
 
     for path in written:
